@@ -151,8 +151,10 @@ action nova_fungible_xudt_lifecycle(witness op: u8, witness old_cell: NovaFungib
         require new_cell.nonce == 0
         require new_cell.expiry == intent.core.expiry
         require signer_sig.pubkey == intent.core.issuer_authority_hash.0
-        require ckb::cell_data_hash(source::group_output(0)) == ckb::hash_data_packed(new_cell)
-        require ckb::cell_data_hash(source::output(1)) == ckb::hash_data_packed(receipt)
+        require ckb::cell_data_size(source::group_output(0)) <= 512
+        require ckb::cell_data_blake2b_span(source::group_output(0), 0, ckb::cell_data_size(source::group_output(0))) == ckb::hash_data_packed(new_cell)
+        require ckb::cell_data_size(source::output(1)) <= 512
+        require ckb::cell_data_blake2b_span(source::output(1), 0, ckb::cell_data_size(source::output(1))) == ckb::hash_data_packed(receipt)
 
         verifier::btc::bip340::require_signature(signed_intent_hash, signer_sig.pubkey, signer_sig.signature)
     } else {
@@ -266,9 +268,12 @@ action nova_fungible_xudt_lifecycle(witness op: u8, witness old_cell: NovaFungib
             require new_cell.nonce == old_cell.nonce + 1
             require new_cell.expiry == old_cell.expiry
             require signer_sig.pubkey == old_cell.holder_authority_hash.0
-            require ckb::cell_data_hash(source::group_input(0)) == ckb::hash_data_packed(old_cell)
-            require ckb::cell_data_hash(source::group_output(0)) == ckb::hash_data_packed(new_cell)
-            require ckb::cell_data_hash(source::output(1)) == ckb::hash_data_packed(receipt)
+            require ckb::cell_data_size(source::group_input(0)) <= 512
+            require ckb::cell_data_blake2b_span(source::group_input(0), 0, ckb::cell_data_size(source::group_input(0))) == ckb::hash_data_packed(old_cell)
+            require ckb::cell_data_size(source::group_output(0)) <= 512
+            require ckb::cell_data_blake2b_span(source::group_output(0), 0, ckb::cell_data_size(source::group_output(0))) == ckb::hash_data_packed(new_cell)
+            require ckb::cell_data_size(source::output(1)) <= 512
+            require ckb::cell_data_blake2b_span(source::output(1), 0, ckb::cell_data_size(source::output(1))) == ckb::hash_data_packed(receipt)
 
             verifier::btc::bip340::require_signature(signed_intent_hash, signer_sig.pubkey, signer_sig.signature)
         } else {
@@ -347,8 +352,10 @@ action nova_fungible_xudt_lifecycle(witness op: u8, witness old_cell: NovaFungib
             require intent.canonical_envelope_hash == canonical_envelope_hash
             require intent.expected_receipt_hash == materialized_receipt_hash
             require signer_sig.pubkey == old_cell.holder_authority_hash.0
-            require ckb::cell_data_hash(source::group_input(0)) == ckb::hash_data_packed(old_cell)
-            require ckb::cell_data_hash(source::output(0)) == ckb::hash_data_packed(receipt)
+            require ckb::cell_data_size(source::group_input(0)) <= 512
+            require ckb::cell_data_blake2b_span(source::group_input(0), 0, ckb::cell_data_size(source::group_input(0))) == ckb::hash_data_packed(old_cell)
+            require ckb::cell_data_size(source::output(0)) <= 512
+            require ckb::cell_data_blake2b_span(source::output(0), 0, ckb::cell_data_size(source::output(0))) == ckb::hash_data_packed(receipt)
 
             verifier::btc::bip340::require_signature(signed_intent_hash, signer_sig.pubkey, signer_sig.signature)
         }

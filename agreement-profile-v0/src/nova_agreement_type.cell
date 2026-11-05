@@ -270,7 +270,7 @@ action originate_agreement(witness terms: NovaAgreementTermsV0, witness intent: 
     let principal_output = source::output(1)
     let principal_min_capacity = NATIVE_CKB_PAYOUT_OCCUPIED_CAPACITY + terms.principal_amount
     require ckb::cell_capacity(principal_output) >= principal_min_capacity
-    require ckb::cell_lock_args32(principal_output) == terms.borrower_authority_hash
+    require Hash::from_bytes(ckb::cell_lock_args32(principal_output)) == terms.borrower_authority_hash
 
     create agreement = NovaAgreementCellV0 {
         version: terms.version,
@@ -424,9 +424,9 @@ action repay_before_expiry(active: NovaAgreementCellV0, witness intent: NovaAgre
     let repayment_min_capacity = NATIVE_CKB_PAYOUT_OCCUPIED_CAPACITY + repayment_amount
     let collateral_return_min_capacity = NATIVE_CKB_PAYOUT_OCCUPIED_CAPACITY + active.collateral_amount
     require ckb::cell_capacity(repayment_output) >= repayment_min_capacity
-    require ckb::cell_lock_args32(repayment_output) == active.lender_authority_hash
+    require Hash::from_bytes(ckb::cell_lock_args32(repayment_output)) == active.lender_authority_hash
     require ckb::cell_capacity(collateral_return_output) >= collateral_return_min_capacity
-    require ckb::cell_lock_args32(collateral_return_output) == active.borrower_authority_hash
+    require Hash::from_bytes(ckb::cell_lock_args32(collateral_return_output)) == active.borrower_authority_hash
 
     preserve closed from active {
         version
@@ -577,7 +577,7 @@ action claim_after_expiry(active: NovaAgreementCellV0, witness intent: NovaAgree
     let claim_output = source::output(1)
     let claim_min_capacity = NATIVE_CKB_PAYOUT_OCCUPIED_CAPACITY + claim_amount
     require ckb::cell_capacity(claim_output) >= claim_min_capacity
-    require ckb::cell_lock_args32(claim_output) == active.lender_authority_hash
+    require Hash::from_bytes(ckb::cell_lock_args32(claim_output)) == active.lender_authority_hash
 
     preserve closed from active {
         version

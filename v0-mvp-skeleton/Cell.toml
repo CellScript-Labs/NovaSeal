@@ -1,5 +1,5 @@
 [package]
-edition = "2026"
+edition = "2027"
 name = "novaseal"
 version = "0.0.1-v0-mvp"
 authors = ["NovaSeal Design Team (skeleton)"]
@@ -10,7 +10,7 @@ homepage = "https://github.com/CellScript-Labs/NovaSeal"
 documentation = "README.md"
 keywords = ["ckb", "btc", "btcfi", "novaseal", "cellscript"]
 categories = ["protocol", "asset", "audit"]
-cellscript_version = "0.16"
+cellscript_version = ">=0.33.0-alpha.2"
 entry = "src/nova_state_type.cell"   # Primary type script entry for now; lock is separate module
 
 source_roots = ["src"]

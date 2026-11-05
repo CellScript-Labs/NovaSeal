@@ -1,0 +1,16 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "novaseal-rwa-receipt-profile-v0"
+version = "0.0.1"
+source_hash = "f2234af84827856ed80ead74916c7aaa2352ed81db1621dcb50939a544b18602"
+compiler_requirement = ">=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:04172f97afd6e712bafd5d051339f8ef65cb0274d33bd350bdc06385d555a0f8"
+
+[dependencies]

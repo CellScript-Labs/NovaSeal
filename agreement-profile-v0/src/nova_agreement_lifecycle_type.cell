@@ -296,13 +296,16 @@ action nova_agreement_lifecycle(witness op: u8, witness terms: NovaAgreementTerm
         // value used for BIP340 pubkeys and payout lock args.
         require borrower_sig.pubkey == terms.borrower_authority_hash.0
         require lender_sig.pubkey == terms.lender_authority_hash.0
-        require ckb::cell_data_hash(source::group_output(0)) == ckb::hash_data_packed(active)
+        require ckb::cell_data_size(source::group_output(0)) <= 512
+        require ckb::cell_data_blake2b_span(source::group_output(0), 0, ckb::cell_data_size(source::group_output(0))) == ckb::hash_data_packed(active)
         // The typed payout data and the actual output capacity/lock args are
         // checked together, so the receipt says what the transaction does.
-        require ckb::cell_data_hash(source::output(1)) == ckb::hash_data_packed(payout)
+        require ckb::cell_data_size(source::output(1)) <= 512
+        require ckb::cell_data_blake2b_span(source::output(1), 0, ckb::cell_data_size(source::output(1))) == ckb::hash_data_packed(payout)
         require ckb::cell_capacity(source::output(1)) >= NATIVE_CKB_PAYOUT_OCCUPIED_CAPACITY + terms.principal_amount
-        require ckb::cell_lock_args32(source::output(1)) == terms.borrower_authority_hash
-        require ckb::cell_data_hash(source::output(2)) == ckb::hash_data_packed(receipt)
+        require Hash::from_bytes(ckb::cell_lock_args32(source::output(1))) == terms.borrower_authority_hash
+        require ckb::cell_data_size(source::output(2)) <= 512
+        require ckb::cell_data_blake2b_span(source::output(2), 0, ckb::cell_data_size(source::output(2))) == ckb::hash_data_packed(receipt)
 
         verifier::btc::bip340::require_signature(signed_intent_hash, borrower_sig.pubkey, borrower_sig.signature)
         verifier::btc::bip340::require_signature(signed_intent_hash, lender_sig.pubkey, lender_sig.signature)
@@ -441,15 +444,20 @@ action nova_agreement_lifecycle(witness op: u8, witness terms: NovaAgreementTerm
             require intent.expected_receipt_hash == materialized_receipt_hash
             // Repayment is borrower-authorised in v0.
             require borrower_sig.pubkey == active.borrower_authority_hash.0
-            require ckb::cell_data_hash(source::group_input(0)) == ckb::hash_data_packed(active)
-            require ckb::cell_data_hash(source::group_output(0)) == ckb::hash_data_packed(closed)
-            require ckb::cell_data_hash(source::output(1)) == ckb::hash_data_packed(lender_payout)
+            require ckb::cell_data_size(source::group_input(0)) <= 512
+            require ckb::cell_data_blake2b_span(source::group_input(0), 0, ckb::cell_data_size(source::group_input(0))) == ckb::hash_data_packed(active)
+            require ckb::cell_data_size(source::group_output(0)) <= 512
+            require ckb::cell_data_blake2b_span(source::group_output(0), 0, ckb::cell_data_size(source::group_output(0))) == ckb::hash_data_packed(closed)
+            require ckb::cell_data_size(source::output(1)) <= 512
+            require ckb::cell_data_blake2b_span(source::output(1), 0, ckb::cell_data_size(source::output(1))) == ckb::hash_data_packed(lender_payout)
             require ckb::cell_capacity(source::output(1)) >= NATIVE_CKB_PAYOUT_OCCUPIED_CAPACITY + repayment_amount
-            require ckb::cell_lock_args32(source::output(1)) == active.lender_authority_hash
-            require ckb::cell_data_hash(source::output(2)) == ckb::hash_data_packed(borrower_payout)
+            require Hash::from_bytes(ckb::cell_lock_args32(source::output(1))) == active.lender_authority_hash
+            require ckb::cell_data_size(source::output(2)) <= 512
+            require ckb::cell_data_blake2b_span(source::output(2), 0, ckb::cell_data_size(source::output(2))) == ckb::hash_data_packed(borrower_payout)
             require ckb::cell_capacity(source::output(2)) >= NATIVE_CKB_PAYOUT_OCCUPIED_CAPACITY + active.collateral_amount
-            require ckb::cell_lock_args32(source::output(2)) == active.borrower_authority_hash
-            require ckb::cell_data_hash(source::output(3)) == ckb::hash_data_packed(receipt)
+            require Hash::from_bytes(ckb::cell_lock_args32(source::output(2))) == active.borrower_authority_hash
+            require ckb::cell_data_size(source::output(3)) <= 512
+            require ckb::cell_data_blake2b_span(source::output(3), 0, ckb::cell_data_size(source::output(3))) == ckb::hash_data_packed(receipt)
 
             verifier::btc::bip340::require_signature(signed_intent_hash, borrower_sig.pubkey, borrower_sig.signature)
         } else {
@@ -572,12 +580,16 @@ action nova_agreement_lifecycle(witness op: u8, witness terms: NovaAgreementTerm
             require intent.expected_receipt_hash == materialized_receipt_hash
             // Default claim is lender-authorised in v0.
             require lender_sig.pubkey == active.lender_authority_hash.0
-            require ckb::cell_data_hash(source::group_input(0)) == ckb::hash_data_packed(active)
-            require ckb::cell_data_hash(source::group_output(0)) == ckb::hash_data_packed(closed)
-            require ckb::cell_data_hash(source::output(1)) == ckb::hash_data_packed(claim_payout)
+            require ckb::cell_data_size(source::group_input(0)) <= 512
+            require ckb::cell_data_blake2b_span(source::group_input(0), 0, ckb::cell_data_size(source::group_input(0))) == ckb::hash_data_packed(active)
+            require ckb::cell_data_size(source::group_output(0)) <= 512
+            require ckb::cell_data_blake2b_span(source::group_output(0), 0, ckb::cell_data_size(source::group_output(0))) == ckb::hash_data_packed(closed)
+            require ckb::cell_data_size(source::output(1)) <= 512
+            require ckb::cell_data_blake2b_span(source::output(1), 0, ckb::cell_data_size(source::output(1))) == ckb::hash_data_packed(claim_payout)
             require ckb::cell_capacity(source::output(1)) >= NATIVE_CKB_PAYOUT_OCCUPIED_CAPACITY + claim_amount
-            require ckb::cell_lock_args32(source::output(1)) == active.lender_authority_hash
-            require ckb::cell_data_hash(source::output(2)) == ckb::hash_data_packed(receipt)
+            require Hash::from_bytes(ckb::cell_lock_args32(source::output(1))) == active.lender_authority_hash
+            require ckb::cell_data_size(source::output(2)) <= 512
+            require ckb::cell_data_blake2b_span(source::output(2), 0, ckb::cell_data_size(source::output(2))) == ckb::hash_data_packed(receipt)
 
             verifier::btc::bip340::require_signature(signed_intent_hash, lender_sig.pubkey, lender_sig.signature)
         }

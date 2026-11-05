@@ -38,6 +38,18 @@ Install the CellScript compiler first:
 cargo install cellscript
 ```
 
+The source packages select Edition 2027 and require CellScript
+0.33.0-alpha.2 or newer.
+
+Lifecycle Cell-data commitments use `ckb::cell_data_blake2b_span` over the
+complete data, with an explicit 512-byte bound. This computes a raw CKB
+Blake2b digest, including for empty data. It is separate from loading the
+consensus `DATA_HASH` field; CKB specifies Cell-data loading and field loading
+as distinct operations in [RFC 0009](https://github.com/nervosnetwork/rfcs/blob/master/rfcs/0009-vm-syscalls/0009-vm-syscalls.md#load-cell-by-field).
+Fixed 32-byte Cell slices and Script args use raw-byte APIs followed by
+`Hash::from_bytes` when a nominal Hash value is required. That conversion does
+not compute a digest or authenticate the bytes.
+
 Then build or check an individual profile:
 
 ```bash

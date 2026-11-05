@@ -1,0 +1,16 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "novaseal-fungible-xudt-profile-v0"
+version = "0.0.1"
+source_hash = "2cb0b30a321b115e7b4941c04cf5725b592237a4bb726a8a799ff83af1925b2c"
+compiler_requirement = ">=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:bc03700bb06fbcd779ca6b96160c2b1fc9a428c52298a84096519f0e8ce75fae"
+
+[dependencies]

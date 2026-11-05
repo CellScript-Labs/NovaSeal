@@ -136,10 +136,10 @@ action novaseal_lifecycle(
         require old_cell.version == NOVASEAL_VERSION
         require old_cell.nonce == 0
         require ckb::cell_data_size(source::group_output(0)) == 146
-        require ckb::cell_data_hash_at(source::group_output(0), 2) == old_cell.btc_authority_hash
-        require ckb::cell_data_hash_at(source::group_output(0), 34) == old_cell.state_hash
-        require ckb::cell_data_hash_at(source::group_output(0), 66) == old_cell.policy_hash
-        require ckb::cell_data_hash_at(source::group_output(0), 98) == old_cell.latest_receipt_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::group_output(0), 2)) == old_cell.btc_authority_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::group_output(0), 34)) == old_cell.state_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::group_output(0), 66)) == old_cell.policy_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::group_output(0), 98)) == old_cell.latest_receipt_hash
         require ckb::cell_data_u64_le(source::group_output(0), 130) == old_cell.nonce
         require ckb::cell_data_u64_le(source::group_output(0), 138) == old_cell.expiry
     } else {
@@ -148,28 +148,28 @@ action novaseal_lifecycle(
         require op == OP_KEY_AUTH_TRANSITION
         // Input data exact-size probing is covered by field reads until the
         // input-source size helper is promoted into the live verifier path.
-        require ckb::cell_data_hash_at(source::input(0), 2) == old_cell.btc_authority_hash
-        require ckb::cell_data_hash_at(source::input(0), 34) == old_cell.state_hash
-        require ckb::cell_data_hash_at(source::input(0), 66) == old_cell.policy_hash
-        require ckb::cell_data_hash_at(source::input(0), 98) == old_cell.latest_receipt_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::input(0), 2)) == old_cell.btc_authority_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::input(0), 34)) == old_cell.state_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::input(0), 66)) == old_cell.policy_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::input(0), 98)) == old_cell.latest_receipt_hash
         require ckb::cell_data_u64_le(source::input(0), 130) == header.old_nonce
         require ckb::cell_data_u64_le(source::input(0), 138) == header.expiry
         require ckb::cell_data_size(source::output(0)) == 146
-        require ckb::cell_data_hash_at(source::output(0), 2) == old_cell.btc_authority_hash
-        require ckb::cell_data_hash_at(source::output(0), 34) == header.new_state_hash
-        require ckb::cell_data_hash_at(source::output(0), 66) == old_cell.policy_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::output(0), 2)) == old_cell.btc_authority_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::output(0), 34)) == header.new_state_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::output(0), 66)) == old_cell.policy_hash
         require ckb::cell_data_u64_le(source::output(0), 130) == header.new_nonce
         require ckb::cell_data_u64_le(source::output(0), 138) == header.expiry
         require ckb::cell_data_size(source::output(1)) == 382
-        require ckb::cell_data_hash_at(source::output(1), 0) == header.protocol_id
-        require ckb::cell_data_hash_at(source::output(1), 32) == header.package_hash
-        require ckb::cell_data_hash_at(source::output(1), 64) == header.policy_hash
-        require ckb::cell_data_hash_at(source::output(1), 98) == header.old_cell_tx_hash
-        require ckb::cell_data_hash_at(source::output(1), 166) == header.old_state_hash
-        require ckb::cell_data_hash_at(source::output(1), 198) == header.new_state_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::output(1), 0)) == header.protocol_id
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::output(1), 32)) == header.package_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::output(1), 64)) == header.policy_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::output(1), 98)) == header.old_cell_tx_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::output(1), 166)) == header.old_state_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::output(1), 198)) == header.new_state_hash
         require ckb::cell_data_u64_le(source::output(1), 230) == header.old_nonce
         require ckb::cell_data_u64_le(source::output(1), 238) == header.new_nonce
-        require ckb::cell_data_hash_at(source::output(1), 342) == old_cell.btc_authority_hash
+        require Hash::from_bytes(ckb::cell_data_bytes32(source::output(1), 342)) == old_cell.btc_authority_hash
         require ckb::cell_data_u64_le(source::output(1), 374) == header.expiry
         require header.old_state_hash == old_cell.state_hash
         require header.policy_hash == old_cell.policy_hash

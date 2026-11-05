@@ -1,0 +1,16 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "novaseal-agreement-profile-v0"
+version = "0.0.1"
+source_hash = "545b328d05aa5d2cf9ce02d529b3ca384c710ab5e8d7fbdea50f170bd3c36dbf"
+compiler_requirement = ">=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:e1e49add1b7281750566cc85611e7682755b53e304075a2daa90ccd6ef0a72f7"
+
+[dependencies]

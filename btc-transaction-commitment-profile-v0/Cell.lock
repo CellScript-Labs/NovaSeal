@@ -1,0 +1,16 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "novaseal-btc-transaction-commitment-profile-v0"
+version = "0.0.1"
+source_hash = "8e6cd81beeedd85f5c97efd7421c4c518b5a1f449e50f42f8bde069067f059fb"
+compiler_requirement = ">=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:4b5b4ba21ca8d2f8083055050d86b7cd79848ea56b746efd51a9292fc8644316"
+
+[dependencies]
