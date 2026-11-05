@@ -139,7 +139,7 @@ NovaSeal does not copy RGB's schema implementation. The current gate uses a smal
 
 ### Compiler Certification Module
 
-`--plugin novaseal-profile-v0` is the public selector for the certification policy. It does not mean that `cellc` shells out to an interpreter plugin or loads arbitrary external code. The current implementation is compiled into the CellScript CLI as `src/cli/novaseal_certification.rs`.
+`--plugin novaseal-profile-v0` is the public selector for the certification policy. It does not mean that `cellc` shells out to an interpreter plugin or loads arbitrary external code. The implementation is packaged separately and enabled in `cellc` with the `novaseal-certification` Cargo feature; its source is `crates/cellscript-novaseal-certification/src/engine.rs`.
 
 The certification module writes and verifies three report layers:
 
@@ -260,7 +260,7 @@ Reference boundary:
 | Doitian, `1-on-1 Binding Between Bitcoin UTXO and CKB SUDT Cell` | Uniqueness/liveness framing for canonical UTXO-bound CKB Cells, and the practical lockscript placement problem | The SUDT-specific BBCC lock construction, issuer-lock workaround, or a v0 claim of Bitcoin UTXO sealing |
 | RGB++ design documents | Isomorphic binding and CKB lockscript/security-boundary context | A schema library; RGB++ was not used as the source for NovaSeal canonical schema design |
 
-The reference is conceptual and architectural. No RGB, Strict Types, or RGB++ code is vendored into this package, and the NovaSeal schema gate is intentionally CellScript-native and compiler-hosted through `src/cli/novaseal_certification.rs`.
+The reference is conceptual and architectural. No RGB, Strict Types, or RGB++ code is vendored into this package, and the NovaSeal schema gate is intentionally CellScript-native and hosted through the optional native certification package at `crates/cellscript-novaseal-certification/src/engine.rs`.
 
 ## 8. Fiber
 

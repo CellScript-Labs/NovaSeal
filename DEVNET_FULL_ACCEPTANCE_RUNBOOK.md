@@ -118,7 +118,7 @@ you use `--keep-node` for debugging.
 
 ## 2. Freshness Rule
 
-The Rust certification reducer (`src/cli/novaseal_certification.rs`) enforces
+The Rust certification reducer (`crates/cellscript-novaseal-certification/src/engine.rs`) enforces
 both **content-addressed provenance** and **git-commit matching**. A report is
 fresh only when:
 
