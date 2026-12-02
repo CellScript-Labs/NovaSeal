@@ -2,7 +2,7 @@
 
 NovaSeal is a collection of CellScript protocol profiles for sealing, transferring, and proving CKB state with Bitcoin-aware evidence.
 
-Use this repository if you want to inspect or build from the protocol packages themselves: the `.cell` contracts, schema notes, fixtures, proof plans, and devnet evidence tooling are all here. The main CellScript compiler repository consumes this repo as a submodule, but NovaSeal is now maintained as its own project.
+Use this repository if you want to inspect or build from the protocol packages themselves: the `.cell` contracts, schema notes, fixtures, proof plans, and devnet evidence tooling are all here. NovaSeal is maintained in its own Git repository.
 
 ## Core Model
 
@@ -80,13 +80,7 @@ Treat the repository as source and local evidence, not as a blanket mainnet depl
 
 CellScript is the compiler and package toolchain. NovaSeal is a set of protocol packages built with it.
 
-When checked out inside the CellScript compiler repository, this repo normally appears at:
-
-```text
-proposals/novaseal
-```
-
-When working on NovaSeal alone, use this repository directly and keep the CellScript compiler available as `cellc`.
+Check out NovaSeal beside the CellScript compiler repository and keep the compiler available as `cellc`. The two repositories have independent Git histories and branches.
 
 ## Useful Next Reads
 

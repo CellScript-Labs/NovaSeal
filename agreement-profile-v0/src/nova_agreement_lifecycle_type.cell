@@ -177,7 +177,14 @@ struct NativeCkbPayoutV0 {
     nonce: u64,
 }
 
-action nova_agreement_lifecycle(witness op: u8, witness terms: NovaAgreementTermsV0, witness active: NovaAgreementCellV0, witness intent: NovaAgreementSignedIntentV0, witness borrower_sig: AgreementSignaturePayload, witness lender_sig: AgreementSignaturePayload) -> u64 {
+action nova_agreement_lifecycle(
+    witness op: u8,
+    witness terms: NovaAgreementTermsV0,
+    witness active: NovaAgreementCellV0,
+    witness intent: NovaAgreementSignedIntentV0,
+    witness borrower_sig: AgreementSignaturePayload,
+    witness lender_sig: AgreementSignaturePayload,
+) -> u64 {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
 
     if (op == PATH_ORIGINATE) {

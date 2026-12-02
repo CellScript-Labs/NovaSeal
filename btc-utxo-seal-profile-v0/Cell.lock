@@ -6,7 +6,7 @@ resolver_model = "single-package-coordinate-v1"
 edition = "2027"
 name = "novaseal-btc-utxo-seal-profile-v0"
 version = "0.0.1"
-source_hash = "c89922b229d7f48bb8b756aaf27904f8cc2be8bb804afcc2f2f204392a808e2f"
+source_hash = "d41fd7e23818c4b57f0f7fe2e2ab067ffaec79ab99529d48c2bc2316d74620a7"
 compiler_requirement = ">=0.33.0-alpha.2"
 resolver_compiler_version = "0.33.0-alpha.2"
 

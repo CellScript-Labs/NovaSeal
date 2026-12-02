@@ -6,7 +6,7 @@ resolver_model = "single-package-coordinate-v1"
 edition = "2027"
 name = "novaseal"
 version = "0.0.1-v0-mvp"
-source_hash = "5e7925630b8d4b147f5f110dcf30e238e0ac1b3ec397f13747129e18ceae81f4"
+source_hash = "511d63420fe439618dc695af20939cab39a7bcce7eeebf8c8b9c64c877e9a26c"
 compiler_requirement = ">=0.33.0-alpha.2"
 resolver_compiler_version = "0.33.0-alpha.2"
 

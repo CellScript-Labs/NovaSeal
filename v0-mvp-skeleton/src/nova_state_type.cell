@@ -118,7 +118,14 @@ receipt ProofReceiptV0 has store, create, consume {
 // `payout_commitment_hash` is Hash::zero() in core v0 because the base movement
 // profile does not model concrete payouts. Agreement Profile adds typed payout
 // outputs separately.
-action key_auth_transition(input old_cell: NovaSealCellV0, witness intent: NovaSealSignedIntentV0, witness state_hash_commitment: Hash, witness sig: SignaturePayload, output new_cell: NovaSealCellV0, output receipt: ProofReceiptV0) {
+action key_auth_transition(
+    input old_cell: NovaSealCellV0,
+    witness intent: NovaSealSignedIntentV0,
+    witness state_hash_commitment: Hash,
+    witness sig: SignaturePayload,
+    output new_cell: NovaSealCellV0,
+    output receipt: ProofReceiptV0,
+) {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     let input_source = source::group_input(0);
     let actual_old_tx_hash = ckb::input_out_point_tx_hash(input_source);
@@ -207,7 +214,13 @@ action key_auth_transition(input old_cell: NovaSealCellV0, witness intent: NovaS
 // nova_btc_authority_lock.cell for targeted standalone compilation, but this
 // copy makes the package audit-bundle expose a real locks[] record for the
 // active NovaSeal resource.
-lock btc_authority(protected cell: NovaSealCellV0, lock_args expected_btc_authority_hash: Hash, witness intent: NovaSealSignedIntentV0, witness state_hash_commitment: Hash, witness sig: SignaturePayload) {
+lock btc_authority(
+    protected cell: NovaSealCellV0,
+    lock_args expected_btc_authority_hash: Hash,
+    witness intent: NovaSealSignedIntentV0,
+    witness state_hash_commitment: Hash,
+    witness sig: SignaturePayload,
+) {
     let digest = hash_blake2b_packed(intent);
     require expected_btc_authority_hash == cell.btc_authority_hash;
     require intent.core.policy_hash == cell.policy_hash;

@@ -53,7 +53,13 @@ struct NovaFungibleXudtReceiptV0 {
     expiry: u64,
 }
 
-action nova_fungible_xudt_lifecycle(witness op: u8, witness old_cell: NovaFungibleXudtCellV0, witness new_cell: NovaFungibleXudtCellV0, witness intent: NovaFungibleXudtSignedIntentV0, witness signer_sig: SignaturePayload) -> u64 {
+action nova_fungible_xudt_lifecycle(
+    witness op: u8,
+    witness old_cell: NovaFungibleXudtCellV0,
+    witness new_cell: NovaFungibleXudtCellV0,
+    witness intent: NovaFungibleXudtSignedIntentV0,
+    witness signer_sig: SignaturePayload,
+) -> u64 {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     let intent_core_hash = ckb::hash_data_packed(intent.core);
     let signed_intent_hash = ckb::hash_data_packed(intent);

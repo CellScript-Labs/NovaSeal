@@ -6,7 +6,7 @@ resolver_model = "single-package-coordinate-v1"
 edition = "2027"
 name = "novaseal-fungible-xudt-profile-v0"
 version = "0.0.1"
-source_hash = "5d7f7a40729f0b364f36b727806ffe87bd67821b5d2353b09cdab5f721d6150e"
+source_hash = "0d7688fa1f05884e727a99b11b0b36d187e37ad6563ea99f119eafbbc591612f"
 compiler_requirement = ">=0.33.0-alpha.2"
 resolver_compiler_version = "0.33.0-alpha.2"
 

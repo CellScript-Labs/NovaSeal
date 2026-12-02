@@ -62,7 +62,12 @@ receipt NovaFungibleXudtReceiptV0 has store, create, consume {
     expiry: u64,
 }
 
-action issue_xudt(witness intent: NovaFungibleXudtSignedIntentV0, witness issuer_sig: SignaturePayload, output cell: NovaFungibleXudtCellV0, output receipt: NovaFungibleXudtReceiptV0) {
+action issue_xudt(
+    witness intent: NovaFungibleXudtSignedIntentV0,
+    witness issuer_sig: SignaturePayload,
+    output cell: NovaFungibleXudtCellV0,
+    output receipt: NovaFungibleXudtReceiptV0,
+) {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     let intent_core_hash = ckb::hash_data_packed(intent.core);
     let signed_intent_hash = ckb::hash_data_packed(intent);
@@ -164,7 +169,13 @@ action issue_xudt(witness intent: NovaFungibleXudtSignedIntentV0, witness issuer
     }
 
 }
-action transfer_xudt(input old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungibleXudtSignedIntentV0, witness holder_sig: SignaturePayload, output new_cell: NovaFungibleXudtCellV0, output receipt: NovaFungibleXudtReceiptV0) {
+action transfer_xudt(
+    input old_cell: NovaFungibleXudtCellV0,
+    witness intent: NovaFungibleXudtSignedIntentV0,
+    witness holder_sig: SignaturePayload,
+    output new_cell: NovaFungibleXudtCellV0,
+    output receipt: NovaFungibleXudtReceiptV0,
+) {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     require old_cell.nonce < U64_MAX;
     let old_state_commitment = ckb::hash_data_packed(new NovaFungibleXudtStateCommitmentV0 {
@@ -285,7 +296,12 @@ action transfer_xudt(input old_cell: NovaFungibleXudtCellV0, witness intent: Nov
     }
 
 }
-action settle_xudt(input old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungibleXudtSignedIntentV0, witness holder_sig: SignaturePayload, output settlement_receipt: NovaFungibleXudtReceiptV0) {
+action settle_xudt(
+    input old_cell: NovaFungibleXudtCellV0,
+    witness intent: NovaFungibleXudtSignedIntentV0,
+    witness holder_sig: SignaturePayload,
+    output settlement_receipt: NovaFungibleXudtReceiptV0,
+) {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     require old_cell.nonce < U64_MAX;
     let old_state_commitment = ckb::hash_data_packed(new NovaFungibleXudtStateCommitmentV0 {

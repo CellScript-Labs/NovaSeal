@@ -186,7 +186,12 @@ receipt NovaBtcUtxoSealReceiptV0 has store, create, consume {
     expiry: u64,
 }
 
-action close_btc_utxo_seal(input old_cell: NovaBtcUtxoSealCellV0, witness intent: NovaBtcUtxoSealSignedIntentV0, witness owner_sig: SignaturePayload, output closure_receipt: NovaBtcUtxoSealReceiptV0) {
+action close_btc_utxo_seal(
+    input old_cell: NovaBtcUtxoSealCellV0,
+    witness intent: NovaBtcUtxoSealSignedIntentV0,
+    witness owner_sig: SignaturePayload,
+    output closure_receipt: NovaBtcUtxoSealReceiptV0,
+) {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     require old_cell.nonce < U64_MAX;
     let sealed_utxo_commitment_hash = ckb::hash_data_packed(new BtcUtxoCommitmentV0 {
@@ -306,7 +311,12 @@ action close_btc_utxo_seal(input old_cell: NovaBtcUtxoSealCellV0, witness intent
     }
 
 }
-action nova_btc_utxo_seal_lifecycle(witness op: u8, witness old_cell: NovaBtcUtxoSealCellDataV0, witness intent: NovaBtcUtxoSealSignedIntentV0, witness owner_sig: SignaturePayload) -> u64 {
+action nova_btc_utxo_seal_lifecycle(
+    witness op: u8,
+    witness old_cell: NovaBtcUtxoSealCellDataV0,
+    witness intent: NovaBtcUtxoSealSignedIntentV0,
+    witness owner_sig: SignaturePayload,
+) -> u64 {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     let intent_core_hash = ckb::hash_data_packed(intent.core);
 

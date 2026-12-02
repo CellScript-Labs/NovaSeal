@@ -6,7 +6,7 @@ resolver_model = "single-package-coordinate-v1"
 edition = "2027"
 name = "novaseal-fiber-candidate-profile-v0"
 version = "0.0.1"
-source_hash = "db0403c54c2ccd76d47310ac431e9d8f4649d4f032419fd930eaba91540a505f"
+source_hash = "0233772a22fbc8281aaed5cf3eaa48b5bce953083854b180a3c6b8b29c9f6566"
 compiler_requirement = ">=0.33.0-alpha.2"
 resolver_compiler_version = "0.33.0-alpha.2"
 

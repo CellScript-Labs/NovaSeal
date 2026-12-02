@@ -139,7 +139,12 @@ receipt NovaRwaReceiptEventV0 has store, create, consume {
     expiry: u64,
 }
 
-action materialize_rwa_receipt(witness intent: NovaRwaReceiptSignedIntentV0, witness issuer_sig: SignaturePayload, output receipt_cell: NovaRwaReceiptCellV0, output event: NovaRwaReceiptEventV0) {
+action materialize_rwa_receipt(
+    witness intent: NovaRwaReceiptSignedIntentV0,
+    witness issuer_sig: SignaturePayload,
+    output receipt_cell: NovaRwaReceiptCellV0,
+    output event: NovaRwaReceiptEventV0,
+) {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     let intent_core_hash = ckb::hash_data_packed(intent.core);
     let signed_intent_hash = ckb::hash_data_packed(intent);
@@ -247,7 +252,13 @@ action materialize_rwa_receipt(witness intent: NovaRwaReceiptSignedIntentV0, wit
     }
 
 }
-action claim_rwa_receipt(input old_cell: NovaRwaReceiptCellV0, witness intent: NovaRwaReceiptSignedIntentV0, witness holder_sig: SignaturePayload, output claimed_cell: NovaRwaReceiptCellV0, output event: NovaRwaReceiptEventV0) {
+action claim_rwa_receipt(
+    input old_cell: NovaRwaReceiptCellV0,
+    witness intent: NovaRwaReceiptSignedIntentV0,
+    witness holder_sig: SignaturePayload,
+    output claimed_cell: NovaRwaReceiptCellV0,
+    output event: NovaRwaReceiptEventV0,
+) {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     require old_cell.nonce < U64_MAX;
     let old_state_commitment = ckb::hash_data_packed(new NovaRwaReceiptStateCommitmentV0 {
@@ -373,7 +384,13 @@ action claim_rwa_receipt(input old_cell: NovaRwaReceiptCellV0, witness intent: N
     }
 
 }
-action settle_rwa_receipt(input old_cell: NovaRwaReceiptCellV0, witness intent: NovaRwaReceiptSignedIntentV0, witness issuer_sig: SignaturePayload, witness holder_sig: SignaturePayload, output event: NovaRwaReceiptEventV0) {
+action settle_rwa_receipt(
+    input old_cell: NovaRwaReceiptCellV0,
+    witness intent: NovaRwaReceiptSignedIntentV0,
+    witness issuer_sig: SignaturePayload,
+    witness holder_sig: SignaturePayload,
+    output event: NovaRwaReceiptEventV0,
+) {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     require old_cell.nonce < U64_MAX;
     let old_state_commitment = ckb::hash_data_packed(new NovaRwaReceiptStateCommitmentV0 {

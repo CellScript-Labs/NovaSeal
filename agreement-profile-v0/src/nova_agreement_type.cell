@@ -185,7 +185,15 @@ receipt NativeCkbPayoutV0 has store, create, consume {
 // - output 0: active NovaAgreementCellV0,
 // - output 1: typed principal payout to the borrower,
 // - output 2: typed receipt.
-action originate_agreement(witness terms: NovaAgreementTermsV0, witness intent: NovaAgreementSignedIntentV0, witness borrower_sig: AgreementSignaturePayload, witness lender_sig: AgreementSignaturePayload, output agreement: NovaAgreementCellV0, output principal_payout: NativeCkbPayoutV0, output receipt: NovaAgreementReceiptV0) {
+action originate_agreement(
+    witness terms: NovaAgreementTermsV0,
+    witness intent: NovaAgreementSignedIntentV0,
+    witness borrower_sig: AgreementSignaturePayload,
+    witness lender_sig: AgreementSignaturePayload,
+    output agreement: NovaAgreementCellV0,
+    output principal_payout: NativeCkbPayoutV0,
+    output receipt: NovaAgreementReceiptV0,
+) {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     let payout = new NativeCkbPayoutV0 {
         action: PATH_ORIGINATE,
@@ -331,7 +339,15 @@ action originate_agreement(witness terms: NovaAgreementTermsV0, witness intent: 
 // - output 1: principal + fixed fee to the lender,
 // - output 2: collateral return to the borrower,
 // - output 3: typed receipt.
-action repay_before_expiry(input active: NovaAgreementCellV0, witness intent: NovaAgreementSignedIntentV0, witness borrower_sig: AgreementSignaturePayload, output closed: NovaAgreementCellV0, output lender_repayment: NativeCkbPayoutV0, output borrower_collateral_return: NativeCkbPayoutV0, output receipt: NovaAgreementReceiptV0) {
+action repay_before_expiry(
+    input active: NovaAgreementCellV0,
+    witness intent: NovaAgreementSignedIntentV0,
+    witness borrower_sig: AgreementSignaturePayload,
+    output closed: NovaAgreementCellV0,
+    output lender_repayment: NativeCkbPayoutV0,
+    output borrower_collateral_return: NativeCkbPayoutV0,
+    output receipt: NovaAgreementReceiptV0,
+) {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     require active.nonce < U64_MAX;
     require active.fixed_fee_amount <= U64_MAX - active.principal_amount;
@@ -501,7 +517,14 @@ action repay_before_expiry(input active: NovaAgreementCellV0, witness intent: No
 // - output 0: terminal Defaulted agreement,
 // - output 1: collateral claim to the lender,
 // - output 2: typed receipt.
-action claim_after_expiry(input active: NovaAgreementCellV0, witness intent: NovaAgreementSignedIntentV0, witness lender_sig: AgreementSignaturePayload, output closed: NovaAgreementCellV0, output lender_default_claim: NativeCkbPayoutV0, output receipt: NovaAgreementReceiptV0) {
+action claim_after_expiry(
+    input active: NovaAgreementCellV0,
+    witness intent: NovaAgreementSignedIntentV0,
+    witness lender_sig: AgreementSignaturePayload,
+    output closed: NovaAgreementCellV0,
+    output lender_default_claim: NativeCkbPayoutV0,
+    output receipt: NovaAgreementReceiptV0,
+) {
     let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
     require active.nonce < U64_MAX;
     let claim_amount = active.collateral_amount;
