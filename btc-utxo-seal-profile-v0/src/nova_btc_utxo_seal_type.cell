@@ -9,13 +9,13 @@ module novaseal::btc_utxo_seal_profile::v0;
 // input. It does not prove BTC inclusion, spend validity, depth, or finality;
 // those remain explicit V1 gaps until an SPV/indexer-backed verifier is added.
 
-const BTC_UTXO_SEAL_VERSION: u16 = 0
-const U64_MAX: u64 = 18446744073709551615
+const BTC_UTXO_SEAL_VERSION: u16 = 0;
+const U64_MAX: u64 = 18446744073709551615;
 
-const OP_CLOSE_UTXO_SEAL: u8 = 0
-const OP_INITIALIZE_ACTIVE_SEAL: u8 = 255
-const STATUS_ACTIVE: u8 = 1
-const STATUS_CLOSED: u8 = 2
+const OP_CLOSE_UTXO_SEAL: u8 = 0;
+const OP_INITIALIZE_ACTIVE_SEAL: u8 = 255;
+const STATUS_ACTIVE: u8 = 1;
+const STATUS_CLOSED: u8 = 2;
 
 struct SignaturePayload {
     pubkey: [u8; 32],
@@ -186,25 +186,24 @@ receipt NovaBtcUtxoSealReceiptV0 has store, create, consume {
     expiry: u64,
 }
 
-action close_btc_utxo_seal(old_cell: NovaBtcUtxoSealCellV0, witness intent: NovaBtcUtxoSealSignedIntentV0, witness owner_sig: SignaturePayload) -> closure_receipt: NovaBtcUtxoSealReceiptV0 {
-    verification
-    let now = env::current_timepoint()
-    require old_cell.nonce < U64_MAX
-    let sealed_utxo_commitment_hash = ckb::hash_data_packed(BtcUtxoCommitmentV0 {
+action close_btc_utxo_seal(input old_cell: NovaBtcUtxoSealCellV0, witness intent: NovaBtcUtxoSealSignedIntentV0, witness owner_sig: SignaturePayload, output closure_receipt: NovaBtcUtxoSealReceiptV0) {
+    let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
+    require old_cell.nonce < U64_MAX;
+    let sealed_utxo_commitment_hash = ckb::hash_data_packed(new BtcUtxoCommitmentV0 {
         btc_txid: intent.core.btc_txid,
         btc_vout_index: intent.core.btc_vout_index,
         btc_amount_sats: intent.core.btc_amount_sats,
         script_pubkey_hash: intent.core.script_pubkey_hash
-    })
-    let closure_commitment_hash = ckb::hash_data_packed(BtcUtxoClosureCommitmentV0 {
+    });
+    let closure_commitment_hash = ckb::hash_data_packed(new BtcUtxoClosureCommitmentV0 {
         sealed_utxo_commitment_hash: sealed_utxo_commitment_hash,
         spend_txid: intent.core.spend_txid,
         spend_wtxid: intent.core.spend_wtxid,
         spend_input_index: intent.core.spend_input_index,
         transition_commitment_hash: intent.core.transition_commitment_hash,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    })
-    let old_state_commitment = ckb::hash_data_packed(NovaBtcUtxoSealStateV0 {
+    });
+    let old_state_commitment = ckb::hash_data_packed(new NovaBtcUtxoSealStateV0 {
         version: old_cell.version,
         seal_id: old_cell.seal_id,
         policy_hash: old_cell.policy_hash,
@@ -214,9 +213,9 @@ action close_btc_utxo_seal(old_cell: NovaBtcUtxoSealCellV0, witness intent: Nova
         status: old_cell.status,
         nonce: old_cell.nonce,
         expiry: old_cell.expiry
-    })
-    let intent_core_hash = ckb::hash_data_packed(intent.core)
-    let receipt_commitment = NovaBtcUtxoSealReceiptCommitmentV0 {
+    });
+    let intent_core_hash = ckb::hash_data_packed(intent.core);
+    let receipt_commitment = new NovaBtcUtxoSealReceiptCommitmentV0 {
         action: OP_CLOSE_UTXO_SEAL,
         seal_id: old_cell.seal_id,
         policy_hash: old_cell.policy_hash,
@@ -231,9 +230,9 @@ action close_btc_utxo_seal(old_cell: NovaBtcUtxoSealCellV0, witness intent: Nova
         new_nonce: old_cell.nonce + 1,
         intent_core_hash: intent_core_hash,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    }
-    let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment)
-    let canonical_envelope_hash = ckb::hash_data_packed(NovaSealCanonicalEnvelopeV0 {
+    };
+    let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment);
+    let canonical_envelope_hash = ckb::hash_data_packed(new NovaSealCanonicalEnvelopeV0 {
         profile_id: old_cell.seal_id,
         policy_hash: old_cell.policy_hash,
         action: OP_CLOSE_UTXO_SEAL,
@@ -247,44 +246,44 @@ action close_btc_utxo_seal(old_cell: NovaBtcUtxoSealCellV0, witness intent: Nova
         authority_hash: old_cell.owner_authority_hash,
         profile_body_hash: intent_core_hash,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    })
-    let signed_intent_hash = ckb::hash_data_packed(NovaBtcUtxoSealSigningDigestV0 {
+    });
+    let signed_intent_hash = ckb::hash_data_packed(new NovaBtcUtxoSealSigningDigestV0 {
         intent_core_hash: intent_core_hash,
         canonical_envelope_hash: canonical_envelope_hash,
         expected_receipt_hash: materialized_receipt_hash
-    })
+    });
 
-    require old_cell.version == BTC_UTXO_SEAL_VERSION
-    require old_cell.status == STATUS_ACTIVE
-    require old_cell.seal_id != Hash::zero()
-    require old_cell.policy_hash != Hash::zero()
-    require old_cell.owner_authority_hash != Hash::zero()
-    require old_cell.sealed_utxo_commitment_hash == sealed_utxo_commitment_hash
-    require intent.core.action == OP_CLOSE_UTXO_SEAL
-    require intent.core.seal_id == old_cell.seal_id
-    require intent.core.policy_hash == old_cell.policy_hash
-    require intent.core.owner_authority_hash == old_cell.owner_authority_hash
-    require intent.core.btc_txid != Hash::zero()
-    require intent.core.script_pubkey_hash != Hash::zero()
-    require intent.core.btc_amount_sats > 0
-    require intent.core.spend_txid != Hash::zero()
-    require intent.core.spend_wtxid != Hash::zero()
-    require intent.core.old_state_hash == old_cell.state_hash
-    require intent.core.new_state_hash != old_cell.state_hash
-    require intent.core.transition_commitment_hash == hash_blake2b(intent.core.new_state_hash)
-    require intent.core.old_status == STATUS_ACTIVE
-    require intent.core.new_status == STATUS_CLOSED
-    require intent.core.old_nonce == old_cell.nonce
-    require intent.core.new_nonce == old_cell.nonce + 1
-    require intent.core.expiry == old_cell.expiry
-    require now <= old_cell.expiry
-    require intent.canonical_envelope_hash == canonical_envelope_hash
-    require intent.expected_receipt_hash == materialized_receipt_hash
-    require owner_sig.pubkey == old_cell.owner_authority_hash.0
+    require old_cell.version == BTC_UTXO_SEAL_VERSION;
+    require old_cell.status == STATUS_ACTIVE;
+    require old_cell.seal_id != Hash::zero();
+    require old_cell.policy_hash != Hash::zero();
+    require old_cell.owner_authority_hash != Hash::zero();
+    require old_cell.sealed_utxo_commitment_hash == sealed_utxo_commitment_hash;
+    require intent.core.action == OP_CLOSE_UTXO_SEAL;
+    require intent.core.seal_id == old_cell.seal_id;
+    require intent.core.policy_hash == old_cell.policy_hash;
+    require intent.core.owner_authority_hash == old_cell.owner_authority_hash;
+    require intent.core.btc_txid != Hash::zero();
+    require intent.core.script_pubkey_hash != Hash::zero();
+    require intent.core.btc_amount_sats > 0;
+    require intent.core.spend_txid != Hash::zero();
+    require intent.core.spend_wtxid != Hash::zero();
+    require intent.core.old_state_hash == old_cell.state_hash;
+    require intent.core.new_state_hash != old_cell.state_hash;
+    require intent.core.transition_commitment_hash == hash_blake2b(intent.core.new_state_hash);
+    require intent.core.old_status == STATUS_ACTIVE;
+    require intent.core.new_status == STATUS_CLOSED;
+    require intent.core.old_nonce == old_cell.nonce;
+    require intent.core.new_nonce == old_cell.nonce + 1;
+    require intent.core.expiry == old_cell.expiry;
+    require now <= old_cell.expiry;
+    require intent.canonical_envelope_hash == canonical_envelope_hash;
+    require intent.expected_receipt_hash == materialized_receipt_hash;
+    require owner_sig.pubkey == old_cell.owner_authority_hash.0;
 
-    verifier::btc::bip340::require_signature(signed_intent_hash, owner_sig.pubkey, owner_sig.signature)
+    verifier::btc::bip340::require_signature(signed_intent_hash, owner_sig.pubkey, owner_sig.signature);
 
-    consume old_cell
+    consume old_cell;
     create closure_receipt = NovaBtcUtxoSealReceiptV0 {
         action: OP_CLOSE_UTXO_SEAL,
         seal_id: old_cell.seal_id,
@@ -308,18 +307,17 @@ action close_btc_utxo_seal(old_cell: NovaBtcUtxoSealCellV0, witness intent: Nova
 
 }
 action nova_btc_utxo_seal_lifecycle(witness op: u8, witness old_cell: NovaBtcUtxoSealCellDataV0, witness intent: NovaBtcUtxoSealSignedIntentV0, witness owner_sig: SignaturePayload) -> u64 {
-    verification
-    let now = env::current_timepoint()
-    let intent_core_hash = ckb::hash_data_packed(intent.core)
+    let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
+    let intent_core_hash = ckb::hash_data_packed(intent.core);
 
     if (op == OP_INITIALIZE_ACTIVE_SEAL) {
-        let sealed_utxo_commitment_hash = ckb::hash_data_packed(BtcUtxoCommitmentV0 {
+        let sealed_utxo_commitment_hash = ckb::hash_data_packed(new BtcUtxoCommitmentV0 {
             btc_txid: intent.core.btc_txid,
             btc_vout_index: intent.core.btc_vout_index,
             btc_amount_sats: intent.core.btc_amount_sats,
             script_pubkey_hash: intent.core.script_pubkey_hash
-        })
-        let new_state_commitment = ckb::hash_data_packed(NovaBtcUtxoSealStateV0 {
+        });
+        let new_state_commitment = ckb::hash_data_packed(new NovaBtcUtxoSealStateV0 {
             version: BTC_UTXO_SEAL_VERSION,
             seal_id: intent.core.seal_id,
             policy_hash: intent.core.policy_hash,
@@ -329,8 +327,8 @@ action nova_btc_utxo_seal_lifecycle(witness op: u8, witness old_cell: NovaBtcUtx
             status: STATUS_ACTIVE,
             nonce: 0,
             expiry: intent.core.expiry
-        })
-        let canonical_envelope_hash = ckb::hash_data_packed(NovaSealCanonicalEnvelopeV0 {
+        });
+        let canonical_envelope_hash = ckb::hash_data_packed(new NovaSealCanonicalEnvelopeV0 {
             profile_id: intent.core.seal_id,
             policy_hash: intent.core.policy_hash,
             action: OP_INITIALIZE_ACTIVE_SEAL,
@@ -344,13 +342,13 @@ action nova_btc_utxo_seal_lifecycle(witness op: u8, witness old_cell: NovaBtcUtx
             authority_hash: intent.core.owner_authority_hash,
             profile_body_hash: intent_core_hash,
             payout_commitment_hash: intent.core.payout_commitment_hash
-        })
-        let signed_intent_hash = ckb::hash_data_packed(NovaBtcUtxoSealSigningDigestV0 {
+        });
+        let signed_intent_hash = ckb::hash_data_packed(new NovaBtcUtxoSealSigningDigestV0 {
             intent_core_hash: intent_core_hash,
             canonical_envelope_hash: canonical_envelope_hash,
             expected_receipt_hash: Hash::zero()
-        })
-        let new_cell = NovaBtcUtxoSealCellDataV0 {
+        });
+        let new_cell = new NovaBtcUtxoSealCellDataV0 {
             version: BTC_UTXO_SEAL_VERSION,
             seal_id: intent.core.seal_id,
             policy_hash: intent.core.policy_hash,
@@ -361,50 +359,50 @@ action nova_btc_utxo_seal_lifecycle(witness op: u8, witness old_cell: NovaBtcUtx
             latest_receipt_hash: Hash::zero(),
             nonce: 0,
             expiry: intent.core.expiry
-        }
+        };
 
-        require intent.core.action == OP_INITIALIZE_ACTIVE_SEAL
-        require intent.core.seal_id != Hash::zero()
-        require intent.core.policy_hash != Hash::zero()
-        require intent.core.owner_authority_hash != Hash::zero()
-        require intent.core.btc_txid != Hash::zero()
-        require intent.core.script_pubkey_hash != Hash::zero()
-        require intent.core.btc_amount_sats > 0
-        require intent.core.spend_txid == Hash::zero()
-        require intent.core.spend_wtxid == Hash::zero()
-        require intent.core.old_state_hash == Hash::zero()
-        require intent.core.new_state_hash != Hash::zero()
-        require intent.core.transition_commitment_hash == Hash::zero()
-        require intent.core.old_status == 0
-        require intent.core.new_status == STATUS_ACTIVE
-        require intent.core.old_nonce == 0
-        require intent.core.new_nonce == 0
-        require now <= intent.core.expiry
-        require intent.canonical_envelope_hash == canonical_envelope_hash
-        require intent.expected_receipt_hash == Hash::zero()
-        require owner_sig.pubkey == intent.core.owner_authority_hash.0
-        require ckb::cell_data_size(source::group_output(0)) <= 512
-        require ckb::cell_data_blake2b_span(source::group_output(0), 0, ckb::cell_data_size(source::group_output(0))) == ckb::hash_data_packed(new_cell)
+        require intent.core.action == OP_INITIALIZE_ACTIVE_SEAL;
+        require intent.core.seal_id != Hash::zero();
+        require intent.core.policy_hash != Hash::zero();
+        require intent.core.owner_authority_hash != Hash::zero();
+        require intent.core.btc_txid != Hash::zero();
+        require intent.core.script_pubkey_hash != Hash::zero();
+        require intent.core.btc_amount_sats > 0;
+        require intent.core.spend_txid == Hash::zero();
+        require intent.core.spend_wtxid == Hash::zero();
+        require intent.core.old_state_hash == Hash::zero();
+        require intent.core.new_state_hash != Hash::zero();
+        require intent.core.transition_commitment_hash == Hash::zero();
+        require intent.core.old_status == 0;
+        require intent.core.new_status == STATUS_ACTIVE;
+        require intent.core.old_nonce == 0;
+        require intent.core.new_nonce == 0;
+        require now <= intent.core.expiry;
+        require intent.canonical_envelope_hash == canonical_envelope_hash;
+        require intent.expected_receipt_hash == Hash::zero();
+        require owner_sig.pubkey == intent.core.owner_authority_hash.0;
+        require ckb::cell_data_size(source::group_output(0)) <= 512;
+        require ckb::cell_data_blake2b_span(source::group_output(0), 0, ckb::cell_data_size(source::group_output(0))) == ckb::hash_data_packed(new_cell);
 
         verifier::btc::bip340::require_signature(signed_intent_hash, owner_sig.pubkey, owner_sig.signature)
     } else {
-        require op == OP_CLOSE_UTXO_SEAL
-        require old_cell.nonce < U64_MAX
-        let sealed_utxo_commitment_hash = ckb::hash_data_packed(BtcUtxoCommitmentV0 {
+        require op == OP_CLOSE_UTXO_SEAL;
+        require old_cell.nonce < U64_MAX;
+        let sealed_utxo_commitment_hash = ckb::hash_data_packed(new BtcUtxoCommitmentV0 {
             btc_txid: intent.core.btc_txid,
             btc_vout_index: intent.core.btc_vout_index,
             btc_amount_sats: intent.core.btc_amount_sats,
             script_pubkey_hash: intent.core.script_pubkey_hash
-        })
-        let closure_commitment_hash = ckb::hash_data_packed(BtcUtxoClosureCommitmentV0 {
+        });
+        let closure_commitment_hash = ckb::hash_data_packed(new BtcUtxoClosureCommitmentV0 {
             sealed_utxo_commitment_hash: sealed_utxo_commitment_hash,
             spend_txid: intent.core.spend_txid,
             spend_wtxid: intent.core.spend_wtxid,
             spend_input_index: intent.core.spend_input_index,
             transition_commitment_hash: intent.core.transition_commitment_hash,
             payout_commitment_hash: intent.core.payout_commitment_hash
-        })
-        let old_state_commitment = ckb::hash_data_packed(NovaBtcUtxoSealStateV0 {
+        });
+        let old_state_commitment = ckb::hash_data_packed(new NovaBtcUtxoSealStateV0 {
             version: old_cell.version,
             seal_id: old_cell.seal_id,
             policy_hash: old_cell.policy_hash,
@@ -414,8 +412,8 @@ action nova_btc_utxo_seal_lifecycle(witness op: u8, witness old_cell: NovaBtcUtx
             status: old_cell.status,
             nonce: old_cell.nonce,
             expiry: old_cell.expiry
-        })
-        let receipt_commitment = NovaBtcUtxoSealReceiptCommitmentV0 {
+        });
+        let receipt_commitment = new NovaBtcUtxoSealReceiptCommitmentV0 {
             action: OP_CLOSE_UTXO_SEAL,
             seal_id: old_cell.seal_id,
             policy_hash: old_cell.policy_hash,
@@ -430,9 +428,9 @@ action nova_btc_utxo_seal_lifecycle(witness op: u8, witness old_cell: NovaBtcUtx
             new_nonce: old_cell.nonce + 1,
             intent_core_hash: intent_core_hash,
             payout_commitment_hash: intent.core.payout_commitment_hash
-        }
-        let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment)
-        let canonical_envelope_hash = ckb::hash_data_packed(NovaSealCanonicalEnvelopeV0 {
+        };
+        let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment);
+        let canonical_envelope_hash = ckb::hash_data_packed(new NovaSealCanonicalEnvelopeV0 {
             profile_id: old_cell.seal_id,
             policy_hash: old_cell.policy_hash,
             action: OP_CLOSE_UTXO_SEAL,
@@ -446,13 +444,13 @@ action nova_btc_utxo_seal_lifecycle(witness op: u8, witness old_cell: NovaBtcUtx
             authority_hash: old_cell.owner_authority_hash,
             profile_body_hash: intent_core_hash,
             payout_commitment_hash: intent.core.payout_commitment_hash
-        })
-        let signed_intent_hash = ckb::hash_data_packed(NovaBtcUtxoSealSigningDigestV0 {
+        });
+        let signed_intent_hash = ckb::hash_data_packed(new NovaBtcUtxoSealSigningDigestV0 {
             intent_core_hash: intent_core_hash,
             canonical_envelope_hash: canonical_envelope_hash,
             expected_receipt_hash: materialized_receipt_hash
-        })
-        let new_cell = NovaBtcUtxoSealCellDataV0 {
+        });
+        let new_cell = new NovaBtcUtxoSealCellDataV0 {
             version: old_cell.version,
             seal_id: old_cell.seal_id,
             policy_hash: old_cell.policy_hash,
@@ -463,8 +461,8 @@ action nova_btc_utxo_seal_lifecycle(witness op: u8, witness old_cell: NovaBtcUtx
             latest_receipt_hash: materialized_receipt_hash,
             nonce: old_cell.nonce + 1,
             expiry: old_cell.expiry
-        }
-        let receipt = NovaBtcUtxoSealReceiptDataV0 {
+        };
+        let receipt = new NovaBtcUtxoSealReceiptDataV0 {
             action: OP_CLOSE_UTXO_SEAL,
             seal_id: old_cell.seal_id,
             policy_hash: old_cell.policy_hash,
@@ -483,41 +481,41 @@ action nova_btc_utxo_seal_lifecycle(witness op: u8, witness old_cell: NovaBtcUtx
             latest_receipt_hash: materialized_receipt_hash,
             signer_authority_hash: old_cell.owner_authority_hash,
             expiry: old_cell.expiry
-        }
+        };
 
-        require old_cell.version == BTC_UTXO_SEAL_VERSION
-        require old_cell.status == STATUS_ACTIVE
-        require old_cell.seal_id != Hash::zero()
-        require old_cell.policy_hash != Hash::zero()
-        require old_cell.owner_authority_hash != Hash::zero()
-        require old_cell.sealed_utxo_commitment_hash == sealed_utxo_commitment_hash
-        require now <= old_cell.expiry
-        require intent.core.action == OP_CLOSE_UTXO_SEAL
-        require intent.core.seal_id == old_cell.seal_id
-        require intent.core.policy_hash == old_cell.policy_hash
-        require intent.core.owner_authority_hash == old_cell.owner_authority_hash
-        require intent.core.btc_txid != Hash::zero()
-        require intent.core.script_pubkey_hash != Hash::zero()
-        require intent.core.btc_amount_sats > 0
-        require intent.core.spend_txid != Hash::zero()
-        require intent.core.spend_wtxid != Hash::zero()
-        require intent.core.old_state_hash == old_cell.state_hash
-        require intent.core.new_state_hash != old_cell.state_hash
-        require intent.core.transition_commitment_hash == hash_blake2b(intent.core.new_state_hash)
-        require intent.core.old_status == STATUS_ACTIVE
-        require intent.core.new_status == STATUS_CLOSED
-        require intent.core.old_nonce == old_cell.nonce
-        require intent.core.new_nonce == old_cell.nonce + 1
-        require intent.core.expiry == old_cell.expiry
-        require intent.canonical_envelope_hash == canonical_envelope_hash
-        require intent.expected_receipt_hash == materialized_receipt_hash
-        require owner_sig.pubkey == old_cell.owner_authority_hash.0
-        require ckb::cell_data_size(source::group_input(0)) <= 512
-        require ckb::cell_data_blake2b_span(source::group_input(0), 0, ckb::cell_data_size(source::group_input(0))) == ckb::hash_data_packed(old_cell)
-        require ckb::cell_data_size(source::group_output(0)) <= 512
-        require ckb::cell_data_blake2b_span(source::group_output(0), 0, ckb::cell_data_size(source::group_output(0))) == ckb::hash_data_packed(new_cell)
-        require ckb::cell_data_size(source::output(1)) <= 512
-        require ckb::cell_data_blake2b_span(source::output(1), 0, ckb::cell_data_size(source::output(1))) == ckb::hash_data_packed(receipt)
+        require old_cell.version == BTC_UTXO_SEAL_VERSION;
+        require old_cell.status == STATUS_ACTIVE;
+        require old_cell.seal_id != Hash::zero();
+        require old_cell.policy_hash != Hash::zero();
+        require old_cell.owner_authority_hash != Hash::zero();
+        require old_cell.sealed_utxo_commitment_hash == sealed_utxo_commitment_hash;
+        require now <= old_cell.expiry;
+        require intent.core.action == OP_CLOSE_UTXO_SEAL;
+        require intent.core.seal_id == old_cell.seal_id;
+        require intent.core.policy_hash == old_cell.policy_hash;
+        require intent.core.owner_authority_hash == old_cell.owner_authority_hash;
+        require intent.core.btc_txid != Hash::zero();
+        require intent.core.script_pubkey_hash != Hash::zero();
+        require intent.core.btc_amount_sats > 0;
+        require intent.core.spend_txid != Hash::zero();
+        require intent.core.spend_wtxid != Hash::zero();
+        require intent.core.old_state_hash == old_cell.state_hash;
+        require intent.core.new_state_hash != old_cell.state_hash;
+        require intent.core.transition_commitment_hash == hash_blake2b(intent.core.new_state_hash);
+        require intent.core.old_status == STATUS_ACTIVE;
+        require intent.core.new_status == STATUS_CLOSED;
+        require intent.core.old_nonce == old_cell.nonce;
+        require intent.core.new_nonce == old_cell.nonce + 1;
+        require intent.core.expiry == old_cell.expiry;
+        require intent.canonical_envelope_hash == canonical_envelope_hash;
+        require intent.expected_receipt_hash == materialized_receipt_hash;
+        require owner_sig.pubkey == old_cell.owner_authority_hash.0;
+        require ckb::cell_data_size(source::group_input(0)) <= 512;
+        require ckb::cell_data_blake2b_span(source::group_input(0), 0, ckb::cell_data_size(source::group_input(0))) == ckb::hash_data_packed(old_cell);
+        require ckb::cell_data_size(source::group_output(0)) <= 512;
+        require ckb::cell_data_blake2b_span(source::group_output(0), 0, ckb::cell_data_size(source::group_output(0))) == ckb::hash_data_packed(new_cell);
+        require ckb::cell_data_size(source::output(1)) <= 512;
+        require ckb::cell_data_blake2b_span(source::output(1), 0, ckb::cell_data_size(source::output(1))) == ckb::hash_data_packed(receipt);
 
         verifier::btc::bip340::require_signature(signed_intent_hash, owner_sig.pubkey, owner_sig.signature)
     }

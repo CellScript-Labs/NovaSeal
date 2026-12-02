@@ -32,14 +32,14 @@ The Bitcoin-facing profiles add an explicit cross-chain boundary. They do not as
 
 ## Quick Start
 
-Install the CellScript compiler first:
+Build the compiler from the [CellScript `0.36` branch](https://github.com/CellScript-Labs/CellScript/tree/0.36)
+and put the resulting `cellc` on your PATH.
 
 ```bash
-cargo install cellscript
+cargo build --locked -p cellscript --bin cellc
 ```
 
-The source packages select Edition 2027 and require CellScript
-0.33.0-alpha.2 or newer.
+These packages use Edition 2027 with the authoring-v12 source contract.
 
 Lifecycle Cell-data commitments use `ckb::cell_data_blake2b_span` over the
 complete data, with an explicit 512-byte bound. This computes a raw CKB
@@ -54,9 +54,13 @@ Then build or check an individual profile:
 
 ```bash
 cd v0-mvp-skeleton
-cellc check --target-profile ckb
-cellc build --target riscv64-asm --target-profile ckb
+cellc check --frozen --target-profile ckb
+cellc build --frozen --target riscv64-asm --target-profile ckb
 ```
+
+All eight profiles pass the frozen checks and lower to RISC-V assembly.
+Verified ELF builds currently stop at `V2420` while the CellScript artifact
+checker validates nested-value machine contracts around BLAKE2b or pipe calls.
 
 For a package-level integrity check, run:
 

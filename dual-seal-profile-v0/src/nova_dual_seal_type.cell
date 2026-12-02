@@ -8,13 +8,13 @@ module novaseal::dual_seal_profile::v0;
 // maturity timepoint. It is a source-level finality skeleton, not a production
 // proof of BTC inclusion or CKB economic finality.
 
-const DUAL_SEAL_VERSION: u16 = 0
-const U64_MAX: u64 = 18446744073709551615
+const DUAL_SEAL_VERSION: u16 = 0;
+const U64_MAX: u64 = 18446744073709551615;
 
-const OP_FINALIZE_DUAL_SEAL: u8 = 0
-const OP_INITIALIZE_ACTIVE_DUAL_SEAL: u8 = 255
-const STATUS_ACTIVE: u8 = 1
-const STATUS_FINALIZED: u8 = 2
+const OP_FINALIZE_DUAL_SEAL: u8 = 0;
+const OP_INITIALIZE_ACTIVE_DUAL_SEAL: u8 = 255;
+const STATUS_ACTIVE: u8 = 1;
+const STATUS_FINALIZED: u8 = 2;
 
 struct SignaturePayload {
     pubkey: [u8; 32],
@@ -156,19 +156,18 @@ receipt NovaDualSealReceiptV0 has store, create, consume {
     expiry: u64,
 }
 
-action finalize_dual_seal(old_cell: NovaDualSealCellV0, witness intent: NovaDualSealSignedIntentV0, witness btc_owner_sig: SignaturePayload, witness ckb_sig: SignaturePayload) -> final_receipt: NovaDualSealReceiptV0 {
-    verification
-    let now = env::current_timepoint()
-    require old_cell.nonce < U64_MAX
-    let finality_commitment_hash = ckb::hash_data_packed(DualSealFinalityCommitmentV0 {
+action finalize_dual_seal(input old_cell: NovaDualSealCellV0, witness intent: NovaDualSealSignedIntentV0, witness btc_owner_sig: SignaturePayload, witness ckb_sig: SignaturePayload, output final_receipt: NovaDualSealReceiptV0) {
+    let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
+    require old_cell.nonce < U64_MAX;
+    let finality_commitment_hash = ckb::hash_data_packed(new DualSealFinalityCommitmentV0 {
         sealed_utxo_commitment_hash: old_cell.sealed_utxo_commitment_hash,
         btc_closure_commitment_hash: intent.core.btc_closure_commitment_hash,
         old_ckb_state_hash: old_cell.ckb_state_hash,
         new_ckb_state_hash: intent.core.new_ckb_state_hash,
         maturity_timepoint: old_cell.maturity_timepoint,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    })
-    let old_state_commitment = ckb::hash_data_packed(NovaDualSealStateV0 {
+    });
+    let old_state_commitment = ckb::hash_data_packed(new NovaDualSealStateV0 {
         version: old_cell.version,
         dual_seal_id: old_cell.dual_seal_id,
         policy_hash: old_cell.policy_hash,
@@ -180,10 +179,10 @@ action finalize_dual_seal(old_cell: NovaDualSealCellV0, witness intent: NovaDual
         nonce: old_cell.nonce,
         maturity_timepoint: old_cell.maturity_timepoint,
         expiry: old_cell.expiry
-    })
-    let intent_core_hash = ckb::hash_data_packed(intent.core)
-    let signed_intent_hash = ckb::hash_data_packed(intent)
-    let receipt_commitment = NovaDualSealReceiptCommitmentV0 {
+    });
+    let intent_core_hash = ckb::hash_data_packed(intent.core);
+    let signed_intent_hash = ckb::hash_data_packed(intent);
+    let receipt_commitment = new NovaDualSealReceiptCommitmentV0 {
         action: OP_FINALIZE_DUAL_SEAL,
         dual_seal_id: old_cell.dual_seal_id,
         policy_hash: old_cell.policy_hash,
@@ -199,9 +198,9 @@ action finalize_dual_seal(old_cell: NovaDualSealCellV0, witness intent: NovaDual
         new_nonce: old_cell.nonce + 1,
         intent_core_hash: intent_core_hash,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    }
-    let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment)
-    let canonical_envelope_hash = ckb::hash_data_packed(NovaSealCanonicalEnvelopeV0 {
+    };
+    let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment);
+    let canonical_envelope_hash = ckb::hash_data_packed(new NovaSealCanonicalEnvelopeV0 {
         profile_id: old_cell.dual_seal_id,
         policy_hash: old_cell.policy_hash,
         action: OP_FINALIZE_DUAL_SEAL,
@@ -215,41 +214,41 @@ action finalize_dual_seal(old_cell: NovaDualSealCellV0, witness intent: NovaDual
         authority_hash: old_cell.ckb_authority_hash,
         profile_body_hash: intent_core_hash,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    })
+    });
 
-    require old_cell.version == DUAL_SEAL_VERSION
-    require old_cell.status == STATUS_ACTIVE
-    require old_cell.dual_seal_id != Hash::zero()
-    require old_cell.policy_hash != Hash::zero()
-    require old_cell.btc_owner_authority_hash != Hash::zero()
-    require old_cell.ckb_authority_hash != Hash::zero()
-    require old_cell.sealed_utxo_commitment_hash != Hash::zero()
-    require intent.core.action == OP_FINALIZE_DUAL_SEAL
-    require intent.core.dual_seal_id == old_cell.dual_seal_id
-    require intent.core.policy_hash == old_cell.policy_hash
-    require intent.core.btc_owner_authority_hash == old_cell.btc_owner_authority_hash
-    require intent.core.ckb_authority_hash == old_cell.ckb_authority_hash
-    require intent.core.sealed_utxo_commitment_hash == old_cell.sealed_utxo_commitment_hash
-    require intent.core.btc_closure_commitment_hash != Hash::zero()
-    require intent.core.old_ckb_state_hash == old_cell.ckb_state_hash
-    require intent.core.new_ckb_state_hash != old_cell.ckb_state_hash
-    require intent.core.maturity_timepoint == old_cell.maturity_timepoint
-    require intent.core.old_status == STATUS_ACTIVE
-    require intent.core.new_status == STATUS_FINALIZED
-    require intent.core.old_nonce == old_cell.nonce
-    require intent.core.new_nonce == old_cell.nonce + 1
-    require intent.core.expiry == old_cell.expiry
-    require now >= old_cell.maturity_timepoint
-    require now <= old_cell.expiry
-    require intent.canonical_envelope_hash == canonical_envelope_hash
-    require intent.expected_receipt_hash == materialized_receipt_hash
-    require btc_owner_sig.pubkey == old_cell.btc_owner_authority_hash.0
-    require ckb_sig.pubkey == old_cell.ckb_authority_hash.0
+    require old_cell.version == DUAL_SEAL_VERSION;
+    require old_cell.status == STATUS_ACTIVE;
+    require old_cell.dual_seal_id != Hash::zero();
+    require old_cell.policy_hash != Hash::zero();
+    require old_cell.btc_owner_authority_hash != Hash::zero();
+    require old_cell.ckb_authority_hash != Hash::zero();
+    require old_cell.sealed_utxo_commitment_hash != Hash::zero();
+    require intent.core.action == OP_FINALIZE_DUAL_SEAL;
+    require intent.core.dual_seal_id == old_cell.dual_seal_id;
+    require intent.core.policy_hash == old_cell.policy_hash;
+    require intent.core.btc_owner_authority_hash == old_cell.btc_owner_authority_hash;
+    require intent.core.ckb_authority_hash == old_cell.ckb_authority_hash;
+    require intent.core.sealed_utxo_commitment_hash == old_cell.sealed_utxo_commitment_hash;
+    require intent.core.btc_closure_commitment_hash != Hash::zero();
+    require intent.core.old_ckb_state_hash == old_cell.ckb_state_hash;
+    require intent.core.new_ckb_state_hash != old_cell.ckb_state_hash;
+    require intent.core.maturity_timepoint == old_cell.maturity_timepoint;
+    require intent.core.old_status == STATUS_ACTIVE;
+    require intent.core.new_status == STATUS_FINALIZED;
+    require intent.core.old_nonce == old_cell.nonce;
+    require intent.core.new_nonce == old_cell.nonce + 1;
+    require intent.core.expiry == old_cell.expiry;
+    require now >= old_cell.maturity_timepoint;
+    require now <= old_cell.expiry;
+    require intent.canonical_envelope_hash == canonical_envelope_hash;
+    require intent.expected_receipt_hash == materialized_receipt_hash;
+    require btc_owner_sig.pubkey == old_cell.btc_owner_authority_hash.0;
+    require ckb_sig.pubkey == old_cell.ckb_authority_hash.0;
 
-    verifier::btc::bip340::require_signature(signed_intent_hash, btc_owner_sig.pubkey, btc_owner_sig.signature)
-    verifier::btc::bip340::require_signature(signed_intent_hash, ckb_sig.pubkey, ckb_sig.signature)
+    verifier::btc::bip340::require_signature(signed_intent_hash, btc_owner_sig.pubkey, btc_owner_sig.signature);
+    verifier::btc::bip340::require_signature(signed_intent_hash, ckb_sig.pubkey, ckb_sig.signature);
 
-    consume old_cell
+    consume old_cell;
     create final_receipt = NovaDualSealReceiptV0 {
         action: OP_FINALIZE_DUAL_SEAL,
         dual_seal_id: old_cell.dual_seal_id,
@@ -275,13 +274,12 @@ action finalize_dual_seal(old_cell: NovaDualSealCellV0, witness intent: NovaDual
 
 }
 action nova_dual_seal_lifecycle(witness op: u8, witness old_cell: NovaDualSealCellDataV0, witness intent: NovaDualSealSignedIntentV0, witness btc_owner_sig: SignaturePayload, witness ckb_sig: SignaturePayload) -> u64 {
-    verification
-    let now = env::current_timepoint()
-    let intent_core_hash = ckb::hash_data_packed(intent.core)
-    let signed_intent_hash = ckb::hash_data_packed(intent)
+    let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
+    let intent_core_hash = ckb::hash_data_packed(intent.core);
+    let signed_intent_hash = ckb::hash_data_packed(intent);
 
     if (op == OP_INITIALIZE_ACTIVE_DUAL_SEAL) {
-        let new_state_commitment = ckb::hash_data_packed(NovaDualSealStateV0 {
+        let new_state_commitment = ckb::hash_data_packed(new NovaDualSealStateV0 {
             version: DUAL_SEAL_VERSION,
             dual_seal_id: intent.core.dual_seal_id,
             policy_hash: intent.core.policy_hash,
@@ -293,8 +291,8 @@ action nova_dual_seal_lifecycle(witness op: u8, witness old_cell: NovaDualSealCe
             nonce: 0,
             maturity_timepoint: intent.core.maturity_timepoint,
             expiry: intent.core.expiry
-        })
-        let canonical_envelope_hash = ckb::hash_data_packed(NovaSealCanonicalEnvelopeV0 {
+        });
+        let canonical_envelope_hash = ckb::hash_data_packed(new NovaSealCanonicalEnvelopeV0 {
             profile_id: intent.core.dual_seal_id,
             policy_hash: intent.core.policy_hash,
             action: OP_INITIALIZE_ACTIVE_DUAL_SEAL,
@@ -308,8 +306,8 @@ action nova_dual_seal_lifecycle(witness op: u8, witness old_cell: NovaDualSealCe
             authority_hash: intent.core.ckb_authority_hash,
             profile_body_hash: intent_core_hash,
             payout_commitment_hash: intent.core.payout_commitment_hash
-        })
-        let new_cell = NovaDualSealCellDataV0 {
+        });
+        let new_cell = new NovaDualSealCellDataV0 {
             version: DUAL_SEAL_VERSION,
             dual_seal_id: intent.core.dual_seal_id,
             policy_hash: intent.core.policy_hash,
@@ -322,43 +320,43 @@ action nova_dual_seal_lifecycle(witness op: u8, witness old_cell: NovaDualSealCe
             nonce: 0,
             maturity_timepoint: intent.core.maturity_timepoint,
             expiry: intent.core.expiry
-        }
+        };
 
-        require intent.core.action == OP_INITIALIZE_ACTIVE_DUAL_SEAL
-        require intent.core.dual_seal_id != Hash::zero()
-        require intent.core.policy_hash != Hash::zero()
-        require intent.core.btc_owner_authority_hash != Hash::zero()
-        require intent.core.ckb_authority_hash != Hash::zero()
-        require intent.core.sealed_utxo_commitment_hash != Hash::zero()
-        require intent.core.btc_closure_commitment_hash == Hash::zero()
-        require intent.core.old_ckb_state_hash == Hash::zero()
-        require intent.core.new_ckb_state_hash != Hash::zero()
-        require intent.core.old_status == 0
-        require intent.core.new_status == STATUS_ACTIVE
-        require intent.core.old_nonce == 0
-        require intent.core.new_nonce == 0
-        require now <= intent.core.expiry
-        require intent.canonical_envelope_hash == canonical_envelope_hash
-        require intent.expected_receipt_hash == Hash::zero()
-        require btc_owner_sig.pubkey == intent.core.btc_owner_authority_hash.0
-        require ckb_sig.pubkey == intent.core.ckb_authority_hash.0
-        require ckb::cell_data_size(source::group_output(0)) <= 512
-        require ckb::cell_data_blake2b_span(source::group_output(0), 0, ckb::cell_data_size(source::group_output(0))) == ckb::hash_data_packed(new_cell)
+        require intent.core.action == OP_INITIALIZE_ACTIVE_DUAL_SEAL;
+        require intent.core.dual_seal_id != Hash::zero();
+        require intent.core.policy_hash != Hash::zero();
+        require intent.core.btc_owner_authority_hash != Hash::zero();
+        require intent.core.ckb_authority_hash != Hash::zero();
+        require intent.core.sealed_utxo_commitment_hash != Hash::zero();
+        require intent.core.btc_closure_commitment_hash == Hash::zero();
+        require intent.core.old_ckb_state_hash == Hash::zero();
+        require intent.core.new_ckb_state_hash != Hash::zero();
+        require intent.core.old_status == 0;
+        require intent.core.new_status == STATUS_ACTIVE;
+        require intent.core.old_nonce == 0;
+        require intent.core.new_nonce == 0;
+        require now <= intent.core.expiry;
+        require intent.canonical_envelope_hash == canonical_envelope_hash;
+        require intent.expected_receipt_hash == Hash::zero();
+        require btc_owner_sig.pubkey == intent.core.btc_owner_authority_hash.0;
+        require ckb_sig.pubkey == intent.core.ckb_authority_hash.0;
+        require ckb::cell_data_size(source::group_output(0)) <= 512;
+        require ckb::cell_data_blake2b_span(source::group_output(0), 0, ckb::cell_data_size(source::group_output(0))) == ckb::hash_data_packed(new_cell);
 
-        verifier::btc::bip340::require_signature(signed_intent_hash, btc_owner_sig.pubkey, btc_owner_sig.signature)
+        verifier::btc::bip340::require_signature(signed_intent_hash, btc_owner_sig.pubkey, btc_owner_sig.signature);
         verifier::btc::bip340::require_signature(signed_intent_hash, ckb_sig.pubkey, ckb_sig.signature)
     } else {
-        require op == OP_FINALIZE_DUAL_SEAL
-        require old_cell.nonce < U64_MAX
-        let finality_commitment_hash = ckb::hash_data_packed(DualSealFinalityCommitmentV0 {
+        require op == OP_FINALIZE_DUAL_SEAL;
+        require old_cell.nonce < U64_MAX;
+        let finality_commitment_hash = ckb::hash_data_packed(new DualSealFinalityCommitmentV0 {
             sealed_utxo_commitment_hash: old_cell.sealed_utxo_commitment_hash,
             btc_closure_commitment_hash: intent.core.btc_closure_commitment_hash,
             old_ckb_state_hash: old_cell.ckb_state_hash,
             new_ckb_state_hash: intent.core.new_ckb_state_hash,
             maturity_timepoint: old_cell.maturity_timepoint,
             payout_commitment_hash: intent.core.payout_commitment_hash
-        })
-        let old_state_commitment = ckb::hash_data_packed(NovaDualSealStateV0 {
+        });
+        let old_state_commitment = ckb::hash_data_packed(new NovaDualSealStateV0 {
             version: old_cell.version,
             dual_seal_id: old_cell.dual_seal_id,
             policy_hash: old_cell.policy_hash,
@@ -370,8 +368,8 @@ action nova_dual_seal_lifecycle(witness op: u8, witness old_cell: NovaDualSealCe
             nonce: old_cell.nonce,
             maturity_timepoint: old_cell.maturity_timepoint,
             expiry: old_cell.expiry
-        })
-        let receipt_commitment = NovaDualSealReceiptCommitmentV0 {
+        });
+        let receipt_commitment = new NovaDualSealReceiptCommitmentV0 {
             action: OP_FINALIZE_DUAL_SEAL,
             dual_seal_id: old_cell.dual_seal_id,
             policy_hash: old_cell.policy_hash,
@@ -387,9 +385,9 @@ action nova_dual_seal_lifecycle(witness op: u8, witness old_cell: NovaDualSealCe
             new_nonce: old_cell.nonce + 1,
             intent_core_hash: intent_core_hash,
             payout_commitment_hash: intent.core.payout_commitment_hash
-        }
-        let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment)
-        let canonical_envelope_hash = ckb::hash_data_packed(NovaSealCanonicalEnvelopeV0 {
+        };
+        let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment);
+        let canonical_envelope_hash = ckb::hash_data_packed(new NovaSealCanonicalEnvelopeV0 {
             profile_id: old_cell.dual_seal_id,
             policy_hash: old_cell.policy_hash,
             action: OP_FINALIZE_DUAL_SEAL,
@@ -403,8 +401,8 @@ action nova_dual_seal_lifecycle(witness op: u8, witness old_cell: NovaDualSealCe
             authority_hash: old_cell.ckb_authority_hash,
             profile_body_hash: intent_core_hash,
             payout_commitment_hash: intent.core.payout_commitment_hash
-        })
-        let receipt = NovaDualSealReceiptV0 {
+        });
+        let receipt = new NovaDualSealReceiptV0 {
             action: OP_FINALIZE_DUAL_SEAL,
             dual_seal_id: old_cell.dual_seal_id,
             policy_hash: old_cell.policy_hash,
@@ -425,42 +423,42 @@ action nova_dual_seal_lifecycle(witness op: u8, witness old_cell: NovaDualSealCe
             signer_authority_hash: old_cell.ckb_authority_hash,
             maturity_timepoint: old_cell.maturity_timepoint,
             expiry: old_cell.expiry
-        }
+        };
 
-        require old_cell.version == DUAL_SEAL_VERSION
-        require old_cell.status == STATUS_ACTIVE
-        require old_cell.dual_seal_id != Hash::zero()
-        require old_cell.policy_hash != Hash::zero()
-        require old_cell.btc_owner_authority_hash != Hash::zero()
-        require old_cell.ckb_authority_hash != Hash::zero()
-        require old_cell.sealed_utxo_commitment_hash != Hash::zero()
-        require now >= old_cell.maturity_timepoint
-        require now <= old_cell.expiry
-        require intent.core.action == OP_FINALIZE_DUAL_SEAL
-        require intent.core.dual_seal_id == old_cell.dual_seal_id
-        require intent.core.policy_hash == old_cell.policy_hash
-        require intent.core.btc_owner_authority_hash == old_cell.btc_owner_authority_hash
-        require intent.core.ckb_authority_hash == old_cell.ckb_authority_hash
-        require intent.core.sealed_utxo_commitment_hash == old_cell.sealed_utxo_commitment_hash
-        require intent.core.btc_closure_commitment_hash != Hash::zero()
-        require intent.core.old_ckb_state_hash == old_cell.ckb_state_hash
-        require intent.core.new_ckb_state_hash != old_cell.ckb_state_hash
-        require intent.core.maturity_timepoint == old_cell.maturity_timepoint
-        require intent.core.old_status == STATUS_ACTIVE
-        require intent.core.new_status == STATUS_FINALIZED
-        require intent.core.old_nonce == old_cell.nonce
-        require intent.core.new_nonce == old_cell.nonce + 1
-        require intent.core.expiry == old_cell.expiry
-        require intent.canonical_envelope_hash == canonical_envelope_hash
-        require intent.expected_receipt_hash == materialized_receipt_hash
-        require btc_owner_sig.pubkey == old_cell.btc_owner_authority_hash.0
-        require ckb_sig.pubkey == old_cell.ckb_authority_hash.0
-        require ckb::cell_data_size(source::group_input(0)) <= 512
-        require ckb::cell_data_blake2b_span(source::group_input(0), 0, ckb::cell_data_size(source::group_input(0))) == ckb::hash_data_packed(old_cell)
-        require ckb::cell_data_size(source::output(0)) <= 512
-        require ckb::cell_data_blake2b_span(source::output(0), 0, ckb::cell_data_size(source::output(0))) == ckb::hash_data_packed(receipt)
+        require old_cell.version == DUAL_SEAL_VERSION;
+        require old_cell.status == STATUS_ACTIVE;
+        require old_cell.dual_seal_id != Hash::zero();
+        require old_cell.policy_hash != Hash::zero();
+        require old_cell.btc_owner_authority_hash != Hash::zero();
+        require old_cell.ckb_authority_hash != Hash::zero();
+        require old_cell.sealed_utxo_commitment_hash != Hash::zero();
+        require now >= old_cell.maturity_timepoint;
+        require now <= old_cell.expiry;
+        require intent.core.action == OP_FINALIZE_DUAL_SEAL;
+        require intent.core.dual_seal_id == old_cell.dual_seal_id;
+        require intent.core.policy_hash == old_cell.policy_hash;
+        require intent.core.btc_owner_authority_hash == old_cell.btc_owner_authority_hash;
+        require intent.core.ckb_authority_hash == old_cell.ckb_authority_hash;
+        require intent.core.sealed_utxo_commitment_hash == old_cell.sealed_utxo_commitment_hash;
+        require intent.core.btc_closure_commitment_hash != Hash::zero();
+        require intent.core.old_ckb_state_hash == old_cell.ckb_state_hash;
+        require intent.core.new_ckb_state_hash != old_cell.ckb_state_hash;
+        require intent.core.maturity_timepoint == old_cell.maturity_timepoint;
+        require intent.core.old_status == STATUS_ACTIVE;
+        require intent.core.new_status == STATUS_FINALIZED;
+        require intent.core.old_nonce == old_cell.nonce;
+        require intent.core.new_nonce == old_cell.nonce + 1;
+        require intent.core.expiry == old_cell.expiry;
+        require intent.canonical_envelope_hash == canonical_envelope_hash;
+        require intent.expected_receipt_hash == materialized_receipt_hash;
+        require btc_owner_sig.pubkey == old_cell.btc_owner_authority_hash.0;
+        require ckb_sig.pubkey == old_cell.ckb_authority_hash.0;
+        require ckb::cell_data_size(source::group_input(0)) <= 512;
+        require ckb::cell_data_blake2b_span(source::group_input(0), 0, ckb::cell_data_size(source::group_input(0))) == ckb::hash_data_packed(old_cell);
+        require ckb::cell_data_size(source::output(0)) <= 512;
+        require ckb::cell_data_blake2b_span(source::output(0), 0, ckb::cell_data_size(source::output(0))) == ckb::hash_data_packed(receipt);
 
-        verifier::btc::bip340::require_signature(signed_intent_hash, btc_owner_sig.pubkey, btc_owner_sig.signature)
+        verifier::btc::bip340::require_signature(signed_intent_hash, btc_owner_sig.pubkey, btc_owner_sig.signature);
         verifier::btc::bip340::require_signature(signed_intent_hash, ckb_sig.pubkey, ckb_sig.signature)
     }
     0

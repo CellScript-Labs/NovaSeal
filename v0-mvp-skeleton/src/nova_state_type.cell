@@ -25,7 +25,7 @@ module novaseal::state_type::v0_mvp;
 // NovaSealCellV0 is a resource because a valid transition consumes one old Cell
 // and creates one successor Cell. That linear movement is the CKB-side safety
 // property this file is trying to make explicit.
-const U64_MAX: u64 = 18446744073709551615
+const U64_MAX: u64 = 18446744073709551615;
 
 resource NovaSealCellV0 has store, create, consume {
     version: u16,
@@ -118,24 +118,23 @@ receipt ProofReceiptV0 has store, create, consume {
 // `payout_commitment_hash` is Hash::zero() in core v0 because the base movement
 // profile does not model concrete payouts. Agreement Profile adds typed payout
 // outputs separately.
-action key_auth_transition(old_cell: NovaSealCellV0, witness intent: NovaSealSignedIntentV0, witness state_hash_commitment: Hash, witness sig: SignaturePayload) -> (new_cell: NovaSealCellV0, receipt: ProofReceiptV0) {
-    verification
-    let now = env::current_timepoint()
-    let input_source = source::group_input(0)
-    let actual_old_tx_hash = ckb::input_out_point_tx_hash(input_source)
-    let actual_old_index = ckb::input_out_point_index(input_source)
-    let actual_state_hash_commitment = hash_blake2b(intent.core.new_state_hash)
-    let intent_core_hash = hash_blake2b_packed(intent.core)
-    let signed_intent_hash = hash_blake2b_packed(intent)
-    let new_cell_commitment = hash_blake2b_packed(NovaSealCellCommitmentV0 {
+action key_auth_transition(input old_cell: NovaSealCellV0, witness intent: NovaSealSignedIntentV0, witness state_hash_commitment: Hash, witness sig: SignaturePayload, output new_cell: NovaSealCellV0, output receipt: ProofReceiptV0) {
+    let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
+    let input_source = source::group_input(0);
+    let actual_old_tx_hash = ckb::input_out_point_tx_hash(input_source);
+    let actual_old_index = ckb::input_out_point_index(input_source);
+    let actual_state_hash_commitment = hash_blake2b(intent.core.new_state_hash);
+    let intent_core_hash = hash_blake2b_packed(intent.core);
+    let signed_intent_hash = hash_blake2b_packed(intent);
+    let new_cell_commitment = hash_blake2b_packed(new NovaSealCellCommitmentV0 {
         version: old_cell.version,
         btc_authority_hash: old_cell.btc_authority_hash,
         state_hash: intent.core.new_state_hash,
         policy_hash: old_cell.policy_hash,
         nonce: intent.core.new_nonce,
         expiry: intent.core.expiry
-    })
-    let receipt_commitment = ProofReceiptCommitmentV0 {
+    });
+    let receipt_commitment = new ProofReceiptCommitmentV0 {
         protocol_id: intent.core.protocol_id,
         package_hash: intent.core.package_hash,
         policy_hash: intent.core.policy_hash,
@@ -149,24 +148,24 @@ action key_auth_transition(old_cell: NovaSealCellV0, witness intent: NovaSealSig
         new_nonce: intent.core.new_nonce,
         intent_core_hash: intent_core_hash,
         payout_commitment_hash: Hash::zero()
-    }
-    let materialized_receipt_hash = hash_blake2b_packed(receipt_commitment)
-    require intent.core.old_cell.tx_hash == actual_old_tx_hash
-    require intent.core.old_cell.index == actual_old_index
-    require intent.core.old_state_hash == old_cell.state_hash
-    require actual_state_hash_commitment == state_hash_commitment
-    require intent.core.policy_hash == old_cell.policy_hash
-    require intent.core.old_nonce == old_cell.nonce
-    require old_cell.nonce < U64_MAX
-    require intent.core.new_nonce == old_cell.nonce + 1
-    require now <= intent.core.expiry
-    require intent.expected_receipt_hash == materialized_receipt_hash
-    require receipt_commitment.intent_core_hash == intent_core_hash
-    require sig.pubkey == old_cell.btc_authority_hash.0
+    };
+    let materialized_receipt_hash = hash_blake2b_packed(receipt_commitment);
+    require intent.core.old_cell.tx_hash == actual_old_tx_hash;
+    require intent.core.old_cell.index == actual_old_index;
+    require intent.core.old_state_hash == old_cell.state_hash;
+    require actual_state_hash_commitment == state_hash_commitment;
+    require intent.core.policy_hash == old_cell.policy_hash;
+    require intent.core.old_nonce == old_cell.nonce;
+    require old_cell.nonce < U64_MAX;
+    require intent.core.new_nonce == old_cell.nonce + 1;
+    require now <= intent.core.expiry;
+    require intent.expected_receipt_hash == materialized_receipt_hash;
+    require receipt_commitment.intent_core_hash == intent_core_hash;
+    require sig.pubkey == old_cell.btc_authority_hash.0;
 
-    verifier::btc::bip340::require_signature(signed_intent_hash, sig.pubkey, sig.signature)
+    verifier::btc::bip340::require_signature(signed_intent_hash, sig.pubkey, sig.signature);
 
-    consume old_cell
+    consume old_cell;
     create new_cell = NovaSealCellV0 {
         version: old_cell.version,
         btc_authority_hash: old_cell.btc_authority_hash,
@@ -208,13 +207,12 @@ action key_auth_transition(old_cell: NovaSealCellV0, witness intent: NovaSealSig
 // nova_btc_authority_lock.cell for targeted standalone compilation, but this
 // copy makes the package audit-bundle expose a real locks[] record for the
 // active NovaSeal resource.
-lock btc_authority(protected cell: NovaSealCellV0, lock_args expected_btc_authority_hash: Hash, witness intent: NovaSealSignedIntentV0, witness state_hash_commitment: Hash, witness sig: SignaturePayload) -> bool {
-    verification
-    let digest = hash_blake2b_packed(intent)
-    require expected_btc_authority_hash == cell.btc_authority_hash
-    require intent.core.policy_hash == cell.policy_hash
-    require sig.pubkey == cell.btc_authority_hash.0
+lock btc_authority(protected cell: NovaSealCellV0, lock_args expected_btc_authority_hash: Hash, witness intent: NovaSealSignedIntentV0, witness state_hash_commitment: Hash, witness sig: SignaturePayload) {
+    let digest = hash_blake2b_packed(intent);
+    require expected_btc_authority_hash == cell.btc_authority_hash;
+    require intent.core.policy_hash == cell.policy_hash;
+    require sig.pubkey == cell.btc_authority_hash.0;
 
-    verifier::btc::bip340::require_signature(digest, sig.pubkey, sig.signature)
+    verifier::btc::bip340::require_signature(digest, sig.pubkey, sig.signature);
     true
 }

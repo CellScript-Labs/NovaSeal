@@ -31,17 +31,16 @@ module novaseal::btc_authority_lock::v0_mvp;
 //   parsed here so the lock and type/action entry points can share one CKB
 //   witness payload; this lock only enforces the authority-relevant fields.
 
-lock btc_authority(protected cell: NovaSealCellV0, lock_args expected_btc_authority_hash: Hash, witness intent: NovaSealSignedIntentV0, witness state_hash_commitment: Hash, witness sig: SignaturePayload) -> bool {
-    verification
+lock btc_authority(protected cell: NovaSealCellV0, lock_args expected_btc_authority_hash: Hash, witness intent: NovaSealSignedIntentV0, witness state_hash_commitment: Hash, witness sig: SignaturePayload) {
     // Domain separation + binding + delegate-to-verifier hook. The generic
     // runtime verifier performs the BIP340 decision, but production evidence
     // still requires builder/full-node acceptance for the deployed child.
-    let digest = hash_blake2b_packed(intent)
-    require expected_btc_authority_hash == cell.btc_authority_hash
-    require intent.core.policy_hash == cell.policy_hash
-    require sig.pubkey == cell.btc_authority_hash.0
+    let digest = hash_blake2b_packed(intent);
+    require expected_btc_authority_hash == cell.btc_authority_hash;
+    require intent.core.policy_hash == cell.policy_hash;
+    require sig.pubkey == cell.btc_authority_hash.0;
 
-    verifier::btc::bip340::require_signature(digest, sig.pubkey, sig.signature)
+    verifier::btc::bip340::require_signature(digest, sig.pubkey, sig.signature);
     true
 }
 

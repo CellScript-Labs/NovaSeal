@@ -1,6 +1,6 @@
 module novaseal::fungible_xudt_profile::v0;
 
-use novaseal::fungible_xudt_schema::v0::{SignaturePayload, NovaFungibleXudtIntentCoreV0, NovaFungibleXudtReceiptCommitmentV0, NovaFungibleXudtSignedIntentV0, NovaFungibleXudtStateCommitmentV0, NovaSealCanonicalEnvelopeV0}
+use novaseal::fungible_xudt_schema::v0::{SignaturePayload, NovaFungibleXudtIntentCoreV0, NovaFungibleXudtReceiptCommitmentV0, NovaFungibleXudtSignedIntentV0, NovaFungibleXudtStateCommitmentV0, NovaSealCanonicalEnvelopeV0};
 
 // Arthur Zhang, 2026.
 //
@@ -18,15 +18,15 @@ use novaseal::fungible_xudt_schema::v0::{SignaturePayload, NovaFungibleXudtInten
 // BIP340 TCB review, and profile-specific xUDT type-script compatibility
 // evidence.
 
-const FUNGIBLE_XUDT_VERSION: u16 = 0
-const U64_MAX: u64 = 18446744073709551615
+const FUNGIBLE_XUDT_VERSION: u16 = 0;
+const U64_MAX: u64 = 18446744073709551615;
 
-const OP_ISSUE: u8 = 0
-const OP_TRANSFER: u8 = 1
-const OP_SETTLE: u8 = 2
+const OP_ISSUE: u8 = 0;
+const OP_TRANSFER: u8 = 1;
+const OP_SETTLE: u8 = 2;
 
-const STATUS_ACTIVE: u8 = 1
-const STATUS_SETTLED: u8 = 2
+const STATUS_ACTIVE: u8 = 1;
+const STATUS_SETTLED: u8 = 2;
 
 resource NovaFungibleXudtCellV0 has store, create, consume, replace {
     version: u16,
@@ -62,12 +62,11 @@ receipt NovaFungibleXudtReceiptV0 has store, create, consume {
     expiry: u64,
 }
 
-action issue_xudt(witness intent: NovaFungibleXudtSignedIntentV0, witness issuer_sig: SignaturePayload) -> (cell: NovaFungibleXudtCellV0, receipt: NovaFungibleXudtReceiptV0) {
-    verification
-    let now = env::current_timepoint()
-    let intent_core_hash = ckb::hash_data_packed(intent.core)
-    let signed_intent_hash = ckb::hash_data_packed(intent)
-    let new_state_commitment = ckb::hash_data_packed(NovaFungibleXudtStateCommitmentV0 {
+action issue_xudt(witness intent: NovaFungibleXudtSignedIntentV0, witness issuer_sig: SignaturePayload, output cell: NovaFungibleXudtCellV0, output receipt: NovaFungibleXudtReceiptV0) {
+    let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
+    let intent_core_hash = ckb::hash_data_packed(intent.core);
+    let signed_intent_hash = ckb::hash_data_packed(intent);
+    let new_state_commitment = ckb::hash_data_packed(new NovaFungibleXudtStateCommitmentV0 {
         version: FUNGIBLE_XUDT_VERSION,
         asset_id: intent.core.asset_id,
         xudt_type_hash: intent.core.xudt_type_hash,
@@ -77,8 +76,8 @@ action issue_xudt(witness intent: NovaFungibleXudtSignedIntentV0, witness issuer
         status: STATUS_ACTIVE,
         nonce: 0,
         expiry: intent.core.expiry
-    })
-    let receipt_commitment = NovaFungibleXudtReceiptCommitmentV0 {
+    });
+    let receipt_commitment = new NovaFungibleXudtReceiptCommitmentV0 {
         action: OP_ISSUE,
         asset_id: intent.core.asset_id,
         xudt_type_hash: intent.core.xudt_type_hash,
@@ -93,9 +92,9 @@ action issue_xudt(witness intent: NovaFungibleXudtSignedIntentV0, witness issuer
         new_nonce: 0,
         intent_core_hash: intent_core_hash,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    }
-    let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment)
-    let canonical_envelope_hash = ckb::hash_data_packed(NovaSealCanonicalEnvelopeV0 {
+    };
+    let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment);
+    let canonical_envelope_hash = ckb::hash_data_packed(new NovaSealCanonicalEnvelopeV0 {
         profile_id: intent.core.asset_id,
         policy_hash: intent.core.xudt_type_hash,
         action: OP_ISSUE,
@@ -109,27 +108,27 @@ action issue_xudt(witness intent: NovaFungibleXudtSignedIntentV0, witness issuer
         authority_hash: intent.core.issuer_authority_hash,
         profile_body_hash: intent_core_hash,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    })
+    });
 
-    require intent.core.action == OP_ISSUE
-    require intent.core.asset_id != Hash::zero()
-    require intent.core.xudt_type_hash != Hash::zero()
-    require intent.core.issuer_authority_hash != Hash::zero()
-    require intent.core.old_holder_authority_hash == Hash::zero()
-    require intent.core.new_holder_authority_hash != Hash::zero()
-    require intent.core.old_status == 0
-    require intent.core.new_status == STATUS_ACTIVE
-    require intent.core.old_amount == 0
-    require intent.core.transfer_amount > 0
-    require intent.core.new_amount == intent.core.transfer_amount
-    require intent.core.old_nonce == 0
-    require intent.core.new_nonce == 0
-    require now <= intent.core.expiry
-    require intent.canonical_envelope_hash == canonical_envelope_hash
-    require intent.expected_receipt_hash == materialized_receipt_hash
-    require issuer_sig.pubkey == intent.core.issuer_authority_hash.0
+    require intent.core.action == OP_ISSUE;
+    require intent.core.asset_id != Hash::zero();
+    require intent.core.xudt_type_hash != Hash::zero();
+    require intent.core.issuer_authority_hash != Hash::zero();
+    require intent.core.old_holder_authority_hash == Hash::zero();
+    require intent.core.new_holder_authority_hash != Hash::zero();
+    require intent.core.old_status == 0;
+    require intent.core.new_status == STATUS_ACTIVE;
+    require intent.core.old_amount == 0;
+    require intent.core.transfer_amount > 0;
+    require intent.core.new_amount == intent.core.transfer_amount;
+    require intent.core.old_nonce == 0;
+    require intent.core.new_nonce == 0;
+    require now <= intent.core.expiry;
+    require intent.canonical_envelope_hash == canonical_envelope_hash;
+    require intent.expected_receipt_hash == materialized_receipt_hash;
+    require issuer_sig.pubkey == intent.core.issuer_authority_hash.0;
 
-    verifier::btc::bip340::require_signature(signed_intent_hash, issuer_sig.pubkey, issuer_sig.signature)
+    verifier::btc::bip340::require_signature(signed_intent_hash, issuer_sig.pubkey, issuer_sig.signature);
 
     create cell = NovaFungibleXudtCellV0 {
         version: FUNGIBLE_XUDT_VERSION,
@@ -165,11 +164,10 @@ action issue_xudt(witness intent: NovaFungibleXudtSignedIntentV0, witness issuer
     }
 
 }
-action transfer_xudt(old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungibleXudtSignedIntentV0, witness holder_sig: SignaturePayload) -> (new_cell: NovaFungibleXudtCellV0, receipt: NovaFungibleXudtReceiptV0) {
-    verification
-    let now = env::current_timepoint()
-    require old_cell.nonce < U64_MAX
-    let old_state_commitment = ckb::hash_data_packed(NovaFungibleXudtStateCommitmentV0 {
+action transfer_xudt(input old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungibleXudtSignedIntentV0, witness holder_sig: SignaturePayload, output new_cell: NovaFungibleXudtCellV0, output receipt: NovaFungibleXudtReceiptV0) {
+    let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
+    require old_cell.nonce < U64_MAX;
+    let old_state_commitment = ckb::hash_data_packed(new NovaFungibleXudtStateCommitmentV0 {
         version: old_cell.version,
         asset_id: old_cell.asset_id,
         xudt_type_hash: old_cell.xudt_type_hash,
@@ -179,8 +177,8 @@ action transfer_xudt(old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungi
         status: old_cell.status,
         nonce: old_cell.nonce,
         expiry: old_cell.expiry
-    })
-    let new_state_commitment = ckb::hash_data_packed(NovaFungibleXudtStateCommitmentV0 {
+    });
+    let new_state_commitment = ckb::hash_data_packed(new NovaFungibleXudtStateCommitmentV0 {
         version: old_cell.version,
         asset_id: old_cell.asset_id,
         xudt_type_hash: old_cell.xudt_type_hash,
@@ -190,10 +188,10 @@ action transfer_xudt(old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungi
         status: STATUS_ACTIVE,
         nonce: old_cell.nonce + 1,
         expiry: old_cell.expiry
-    })
-    let intent_core_hash = ckb::hash_data_packed(intent.core)
-    let signed_intent_hash = ckb::hash_data_packed(intent)
-    let receipt_commitment = NovaFungibleXudtReceiptCommitmentV0 {
+    });
+    let intent_core_hash = ckb::hash_data_packed(intent.core);
+    let signed_intent_hash = ckb::hash_data_packed(intent);
+    let receipt_commitment = new NovaFungibleXudtReceiptCommitmentV0 {
         action: OP_TRANSFER,
         asset_id: old_cell.asset_id,
         xudt_type_hash: old_cell.xudt_type_hash,
@@ -208,9 +206,9 @@ action transfer_xudt(old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungi
         new_nonce: old_cell.nonce + 1,
         intent_core_hash: intent_core_hash,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    }
-    let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment)
-    let canonical_envelope_hash = ckb::hash_data_packed(NovaSealCanonicalEnvelopeV0 {
+    };
+    let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment);
+    let canonical_envelope_hash = ckb::hash_data_packed(new NovaSealCanonicalEnvelopeV0 {
         profile_id: old_cell.asset_id,
         policy_hash: old_cell.xudt_type_hash,
         action: OP_TRANSFER,
@@ -224,34 +222,34 @@ action transfer_xudt(old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungi
         authority_hash: old_cell.holder_authority_hash,
         profile_body_hash: intent_core_hash,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    })
+    });
 
-    require old_cell.version == FUNGIBLE_XUDT_VERSION
-    require old_cell.status == STATUS_ACTIVE
-    require old_cell.asset_id != Hash::zero()
-    require old_cell.xudt_type_hash != Hash::zero()
-    require old_cell.amount > 0
-    require old_cell.holder_authority_hash != intent.core.new_holder_authority_hash
-    require now <= old_cell.expiry
-    require intent.core.action == OP_TRANSFER
-    require intent.core.asset_id == old_cell.asset_id
-    require intent.core.xudt_type_hash == old_cell.xudt_type_hash
-    require intent.core.issuer_authority_hash == old_cell.issuer_authority_hash
-    require intent.core.old_holder_authority_hash == old_cell.holder_authority_hash
-    require intent.core.new_holder_authority_hash != Hash::zero()
-    require intent.core.old_status == STATUS_ACTIVE
-    require intent.core.new_status == STATUS_ACTIVE
-    require intent.core.old_amount == old_cell.amount
-    require intent.core.transfer_amount == old_cell.amount
-    require intent.core.new_amount == old_cell.amount
-    require intent.core.old_nonce == old_cell.nonce
-    require intent.core.new_nonce == old_cell.nonce + 1
-    require intent.core.expiry == old_cell.expiry
-    require intent.canonical_envelope_hash == canonical_envelope_hash
-    require intent.expected_receipt_hash == materialized_receipt_hash
-    require holder_sig.pubkey == old_cell.holder_authority_hash.0
+    require old_cell.version == FUNGIBLE_XUDT_VERSION;
+    require old_cell.status == STATUS_ACTIVE;
+    require old_cell.asset_id != Hash::zero();
+    require old_cell.xudt_type_hash != Hash::zero();
+    require old_cell.amount > 0;
+    require old_cell.holder_authority_hash != intent.core.new_holder_authority_hash;
+    require now <= old_cell.expiry;
+    require intent.core.action == OP_TRANSFER;
+    require intent.core.asset_id == old_cell.asset_id;
+    require intent.core.xudt_type_hash == old_cell.xudt_type_hash;
+    require intent.core.issuer_authority_hash == old_cell.issuer_authority_hash;
+    require intent.core.old_holder_authority_hash == old_cell.holder_authority_hash;
+    require intent.core.new_holder_authority_hash != Hash::zero();
+    require intent.core.old_status == STATUS_ACTIVE;
+    require intent.core.new_status == STATUS_ACTIVE;
+    require intent.core.old_amount == old_cell.amount;
+    require intent.core.transfer_amount == old_cell.amount;
+    require intent.core.new_amount == old_cell.amount;
+    require intent.core.old_nonce == old_cell.nonce;
+    require intent.core.new_nonce == old_cell.nonce + 1;
+    require intent.core.expiry == old_cell.expiry;
+    require intent.canonical_envelope_hash == canonical_envelope_hash;
+    require intent.expected_receipt_hash == materialized_receipt_hash;
+    require holder_sig.pubkey == old_cell.holder_authority_hash.0;
 
-    verifier::btc::bip340::require_signature(signed_intent_hash, holder_sig.pubkey, holder_sig.signature)
+    verifier::btc::bip340::require_signature(signed_intent_hash, holder_sig.pubkey, holder_sig.signature);
 
     create new_cell = NovaFungibleXudtCellV0 {
         version: FUNGIBLE_XUDT_VERSION,
@@ -287,11 +285,10 @@ action transfer_xudt(old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungi
     }
 
 }
-action settle_xudt(old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungibleXudtSignedIntentV0, witness holder_sig: SignaturePayload) -> settlement_receipt: NovaFungibleXudtReceiptV0 {
-    verification
-    let now = env::current_timepoint()
-    require old_cell.nonce < U64_MAX
-    let old_state_commitment = ckb::hash_data_packed(NovaFungibleXudtStateCommitmentV0 {
+action settle_xudt(input old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungibleXudtSignedIntentV0, witness holder_sig: SignaturePayload, output settlement_receipt: NovaFungibleXudtReceiptV0) {
+    let now = ckb::epoch_number_to_u64(ckb::header_dep(0).epoch_number);
+    require old_cell.nonce < U64_MAX;
+    let old_state_commitment = ckb::hash_data_packed(new NovaFungibleXudtStateCommitmentV0 {
         version: old_cell.version,
         asset_id: old_cell.asset_id,
         xudt_type_hash: old_cell.xudt_type_hash,
@@ -301,10 +298,10 @@ action settle_xudt(old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungibl
         status: old_cell.status,
         nonce: old_cell.nonce,
         expiry: old_cell.expiry
-    })
-    let intent_core_hash = ckb::hash_data_packed(intent.core)
-    let signed_intent_hash = ckb::hash_data_packed(intent)
-    let receipt_commitment = NovaFungibleXudtReceiptCommitmentV0 {
+    });
+    let intent_core_hash = ckb::hash_data_packed(intent.core);
+    let signed_intent_hash = ckb::hash_data_packed(intent);
+    let receipt_commitment = new NovaFungibleXudtReceiptCommitmentV0 {
         action: OP_SETTLE,
         asset_id: old_cell.asset_id,
         xudt_type_hash: old_cell.xudt_type_hash,
@@ -319,9 +316,9 @@ action settle_xudt(old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungibl
         new_nonce: old_cell.nonce + 1,
         intent_core_hash: intent_core_hash,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    }
-    let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment)
-    let canonical_envelope_hash = ckb::hash_data_packed(NovaSealCanonicalEnvelopeV0 {
+    };
+    let materialized_receipt_hash = ckb::hash_data_packed(receipt_commitment);
+    let canonical_envelope_hash = ckb::hash_data_packed(new NovaSealCanonicalEnvelopeV0 {
         profile_id: old_cell.asset_id,
         policy_hash: old_cell.xudt_type_hash,
         action: OP_SETTLE,
@@ -335,35 +332,35 @@ action settle_xudt(old_cell: NovaFungibleXudtCellV0, witness intent: NovaFungibl
         authority_hash: old_cell.holder_authority_hash,
         profile_body_hash: intent_core_hash,
         payout_commitment_hash: intent.core.payout_commitment_hash
-    })
+    });
 
-    require old_cell.version == FUNGIBLE_XUDT_VERSION
-    require old_cell.status == STATUS_ACTIVE
-    require old_cell.asset_id != Hash::zero()
-    require old_cell.xudt_type_hash != Hash::zero()
-    require old_cell.amount > 0
-    require now <= old_cell.expiry
-    require intent.core.action == OP_SETTLE
-    require intent.core.asset_id == old_cell.asset_id
-    require intent.core.xudt_type_hash == old_cell.xudt_type_hash
-    require intent.core.issuer_authority_hash == old_cell.issuer_authority_hash
-    require intent.core.old_holder_authority_hash == old_cell.holder_authority_hash
-    require intent.core.new_holder_authority_hash == old_cell.holder_authority_hash
-    require intent.core.old_status == STATUS_ACTIVE
-    require intent.core.new_status == STATUS_SETTLED
-    require intent.core.old_amount == old_cell.amount
-    require intent.core.transfer_amount == old_cell.amount
-    require intent.core.new_amount == 0
-    require intent.core.old_nonce == old_cell.nonce
-    require intent.core.new_nonce == old_cell.nonce + 1
-    require intent.core.expiry == old_cell.expiry
-    require intent.canonical_envelope_hash == canonical_envelope_hash
-    require intent.expected_receipt_hash == materialized_receipt_hash
-    require holder_sig.pubkey == old_cell.holder_authority_hash.0
+    require old_cell.version == FUNGIBLE_XUDT_VERSION;
+    require old_cell.status == STATUS_ACTIVE;
+    require old_cell.asset_id != Hash::zero();
+    require old_cell.xudt_type_hash != Hash::zero();
+    require old_cell.amount > 0;
+    require now <= old_cell.expiry;
+    require intent.core.action == OP_SETTLE;
+    require intent.core.asset_id == old_cell.asset_id;
+    require intent.core.xudt_type_hash == old_cell.xudt_type_hash;
+    require intent.core.issuer_authority_hash == old_cell.issuer_authority_hash;
+    require intent.core.old_holder_authority_hash == old_cell.holder_authority_hash;
+    require intent.core.new_holder_authority_hash == old_cell.holder_authority_hash;
+    require intent.core.old_status == STATUS_ACTIVE;
+    require intent.core.new_status == STATUS_SETTLED;
+    require intent.core.old_amount == old_cell.amount;
+    require intent.core.transfer_amount == old_cell.amount;
+    require intent.core.new_amount == 0;
+    require intent.core.old_nonce == old_cell.nonce;
+    require intent.core.new_nonce == old_cell.nonce + 1;
+    require intent.core.expiry == old_cell.expiry;
+    require intent.canonical_envelope_hash == canonical_envelope_hash;
+    require intent.expected_receipt_hash == materialized_receipt_hash;
+    require holder_sig.pubkey == old_cell.holder_authority_hash.0;
 
-    verifier::btc::bip340::require_signature(signed_intent_hash, holder_sig.pubkey, holder_sig.signature)
+    verifier::btc::bip340::require_signature(signed_intent_hash, holder_sig.pubkey, holder_sig.signature);
 
-    consume old_cell
+    consume old_cell;
     create settlement_receipt = NovaFungibleXudtReceiptV0 {
         action: OP_SETTLE,
         asset_id: old_cell.asset_id,
