@@ -65,12 +65,40 @@ cellc check --frozen --target-profile ckb
 cellc build --frozen --target riscv64-asm --target-profile ckb
 ```
 
-At [CellScript 4b653752c](https://github.com/CellScript-Labs/CellScript/commit/4b653752c8dafea7e0f4ea74c067bb3c1440216a)
-all eight profiles passed the frozen checks and lowered to RISC-V assembly.
-Independent ELF builds stopped at `V2420`. Five profiles lack a checked
-caller for a borrowed fixed hash input. The two Bitcoin profiles and the
-MVP skeleton lack private stack provenance in BLAKE2b compression.
-These checks provide no independent ELF or node approval.
+## Verify the executable entries
+
+Run the [entry check](scripts/verify_profile_entries.sh) from the repository
+root with Bash, jq and a current `cellc` on PATH. Set `CELLC` to select a
+specific compiler. The script builds in a temporary directory.
+
+```bash
+./scripts/verify_profile_entries.sh
+```
+
+At [CellScript 97d7eacd5](https://github.com/CellScript-Labs/CellScript/commit/97d7eacd5201e3518bbf7c038a28f24826556cbc)
+the eight frozen packages expose 19 entries. The
+[expected inventory](scripts/profile_entries.tsv) also covers four standalone
+lifecycle actions and the standalone BTC authority Lock. The Lock occurs
+in two source roots. Each row identifies the profile, source, kind and
+entry name. The check reads the package inventory from assembly metadata,
+selects each entry separately, requires independent verification of the
+emitted ELF and compares its bytes with a compiled control. The five
+standalone rows use direct source compilation.
+
+For one package entry, run the following from the repository root.
+
+```bash
+cd agreement-profile-v0
+cellc build --frozen --target riscv64-elf --target-profile ckb \
+  --entry-action originate_agreement --artifact-assurance independent
+cellc verify-artifact build/nova_agreement_type.elf --artifact-assurance independent
+```
+
+Use `--entry-lock btc_authority` for the MVP Lock. Seven package builds
+without explicit selection retain uncalled entry functions with borrowed
+inputs. Independent verification rejects these at `V2420`. Keep the entry
+selection explicit. These checks cover executable binding and lowering.
+They supply no node execution or deployment evidence.
 
 For a package-level integrity check, run:
 
