@@ -20,12 +20,12 @@ module novaseal::state_lifecycle_type::v0_mvp;
 // args used by the harnesses. A production wallet profile should spell out the
 // exact pubkey/hash/lock-args mapping instead of relying on this shorthand.
 
-const NOVASEAL_VERSION: u16 = 0;
-const OP_BOOTSTRAP: u8 = 0;
-const OP_KEY_AUTH_TRANSITION: u8 = 1;
-const U64_MAX: u64 = 18446744073709551615;
+pub const NOVASEAL_VERSION: u16 = 0;
+pub const OP_BOOTSTRAP: u8 = 0;
+pub const OP_KEY_AUTH_TRANSITION: u8 = 1;
+pub const U64_MAX: u64 = 18446744073709551615;
 
-struct NovaSealCellV0 {
+pub struct NovaSealCellV0 {
     version: u16,
     btc_authority_hash: Hash,
     state_hash: Hash,
@@ -35,12 +35,12 @@ struct NovaSealCellV0 {
     expiry: u64,
 }
 
-struct OutPoint {
+pub struct OutPoint {
     tx_hash: Hash,
     index: u32,
 }
 
-struct NovaSealCellCommitmentV0 {
+pub struct NovaSealCellCommitmentV0 {
     version: u16,
     btc_authority_hash: Hash,
     state_hash: Hash,
@@ -49,7 +49,7 @@ struct NovaSealCellCommitmentV0 {
     expiry: u64,
 }
 
-struct NovaSealIntentCoreV0 {
+pub struct NovaSealIntentCoreV0 {
     protocol_id: Hash,
     package_hash: Hash,
     policy_hash: Hash,
@@ -63,12 +63,12 @@ struct NovaSealIntentCoreV0 {
     expiry: u64,
 }
 
-struct NovaSealSignedIntentV0 {
+pub struct NovaSealSignedIntentV0 {
     core: NovaSealIntentCoreV0,
     expected_receipt_hash: Hash,
 }
 
-struct NovaSealFlatIntentHeaderV0 {
+pub struct NovaSealFlatIntentHeaderV0 {
     protocol_id: Hash,
     package_hash: Hash,
     policy_hash: Hash,
@@ -80,12 +80,12 @@ struct NovaSealFlatIntentHeaderV0 {
     expiry: u64,
 }
 
-struct SignaturePayload {
+pub struct SignaturePayload {
     pubkey: [u8; 32],
     signature: [u8; 64],
 }
 
-struct ProofReceiptCommitmentV0 {
+pub struct ProofReceiptCommitmentV0 {
     protocol_id: Hash,
     package_hash: Hash,
     policy_hash: Hash,
@@ -101,7 +101,7 @@ struct ProofReceiptCommitmentV0 {
     payout_commitment_hash: Hash,
 }
 
-receipt ProofReceiptV0 has store, create, consume {
+pub resource ProofReceiptV0 has store, create, consume {
     protocol_id: Hash,
     package_hash: Hash,
     policy_hash: Hash,
@@ -120,7 +120,7 @@ receipt ProofReceiptV0 has store, create, consume {
     expiry: u64,
 }
 
-action novaseal_lifecycle(
+pub action novaseal_lifecycle(
     witness op: u8,
     witness state_hash_commitment: Hash,
     witness pubkey: [u8; 32],

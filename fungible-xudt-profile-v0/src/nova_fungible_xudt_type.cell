@@ -18,17 +18,17 @@ use novaseal::fungible_xudt_schema::v0::{SignaturePayload, NovaFungibleXudtInten
 // BIP340 TCB review, and profile-specific xUDT type-script compatibility
 // evidence.
 
-const FUNGIBLE_XUDT_VERSION: u16 = 0;
-const U64_MAX: u64 = 18446744073709551615;
+pub const FUNGIBLE_XUDT_VERSION: u16 = 0;
+pub const U64_MAX: u64 = 18446744073709551615;
 
-const OP_ISSUE: u8 = 0;
-const OP_TRANSFER: u8 = 1;
-const OP_SETTLE: u8 = 2;
+pub const OP_ISSUE: u8 = 0;
+pub const OP_TRANSFER: u8 = 1;
+pub const OP_SETTLE: u8 = 2;
 
-const STATUS_ACTIVE: u8 = 1;
-const STATUS_SETTLED: u8 = 2;
+pub const STATUS_ACTIVE: u8 = 1;
+pub const STATUS_SETTLED: u8 = 2;
 
-resource NovaFungibleXudtCellV0 has store, create, consume, replace {
+pub resource NovaFungibleXudtCellV0 has store, create, consume, replace {
     version: u16,
     asset_id: Hash,
     xudt_type_hash: Hash,
@@ -41,7 +41,7 @@ resource NovaFungibleXudtCellV0 has store, create, consume, replace {
     expiry: u64,
 }
 
-receipt NovaFungibleXudtReceiptV0 has store, create, consume {
+pub resource NovaFungibleXudtReceiptV0 has store, create, consume {
     action: u8,
     asset_id: Hash,
     xudt_type_hash: Hash,
@@ -62,7 +62,7 @@ receipt NovaFungibleXudtReceiptV0 has store, create, consume {
     expiry: u64,
 }
 
-action issue_xudt(
+pub action issue_xudt(
     witness intent: NovaFungibleXudtSignedIntentV0,
     witness issuer_sig: SignaturePayload,
     output cell: NovaFungibleXudtCellV0,
@@ -169,7 +169,7 @@ action issue_xudt(
     }
 
 }
-action transfer_xudt(
+pub action transfer_xudt(
     input old_cell: NovaFungibleXudtCellV0,
     witness intent: NovaFungibleXudtSignedIntentV0,
     witness holder_sig: SignaturePayload,
@@ -296,7 +296,7 @@ action transfer_xudt(
     }
 
 }
-action settle_xudt(
+pub action settle_xudt(
     input old_cell: NovaFungibleXudtCellV0,
     witness intent: NovaFungibleXudtSignedIntentV0,
     witness holder_sig: SignaturePayload,

@@ -20,39 +20,39 @@ module novaseal::agreement_profile::v0;
 // precise pubkey/hash/lock-args mapping and real borrower/lender authority
 // locks.
 
-const AGREEMENT_VERSION: u16 = 0;
-const U64_MAX: u64 = 18446744073709551615;
+pub const AGREEMENT_VERSION: u16 = 0;
+pub const U64_MAX: u64 = 18446744073709551615;
 
-const ASSET_KIND_CKB: u8 = 0;
+pub const ASSET_KIND_CKB: u8 = 0;
 
-const EARLY_CLOSE_FIXED_FEE: u8 = 0;
+pub const EARLY_CLOSE_FIXED_FEE: u8 = 0;
 
-const STATUS_OFFERED: u8 = 0;
-const STATUS_ACTIVE: u8 = 1;
-const STATUS_REPAID: u8 = 2;
-const STATUS_DEFAULTED: u8 = 3;
-const STATUS_CANCELLED: u8 = 4;
+pub const STATUS_OFFERED: u8 = 0;
+pub const STATUS_ACTIVE: u8 = 1;
+pub const STATUS_REPAID: u8 = 2;
+pub const STATUS_DEFAULTED: u8 = 3;
+pub const STATUS_CANCELLED: u8 = 4;
 
-const PATH_ORIGINATE: u8 = 0;
-const PATH_REPAY_BEFORE_EXPIRY: u8 = 1;
-const PATH_CLAIM_AFTER_EXPIRY: u8 = 2;
-const PATH_CANCEL_BEFORE_FUNDING: u8 = 3;
+pub const PATH_ORIGINATE: u8 = 0;
+pub const PATH_REPAY_BEFORE_EXPIRY: u8 = 1;
+pub const PATH_CLAIM_AFTER_EXPIRY: u8 = 2;
+pub const PATH_CANCEL_BEFORE_FUNDING: u8 = 3;
 
-const PAYOUT_BORROWER_PRINCIPAL: u8 = 0;
-const PAYOUT_LENDER_REPAYMENT: u8 = 1;
-const PAYOUT_BORROWER_COLLATERAL_RETURN: u8 = 2;
-const PAYOUT_LENDER_DEFAULT_CLAIM: u8 = 3;
+pub const PAYOUT_BORROWER_PRINCIPAL: u8 = 0;
+pub const PAYOUT_LENDER_REPAYMENT: u8 = 1;
+pub const PAYOUT_BORROWER_COLLATERAL_RETURN: u8 = 2;
+pub const PAYOUT_LENDER_DEFAULT_CLAIM: u8 = 3;
 
-const NATIVE_CKB_PAYOUT_OCCUPIED_CAPACITY: u64 = 30000000000;
+pub const NATIVE_CKB_PAYOUT_OCCUPIED_CAPACITY: u64 = 30000000000;
 
 // The current verifier slice uses single-key BIP340 signatures. Multisig or
 // script-policy descriptors are deliberately outside this v0 profile.
-struct AgreementSignaturePayload {
+pub struct AgreementSignaturePayload {
     pubkey: [u8; 32],
     signature: [u8; 64],
 }
 
-struct NovaSealCanonicalEnvelopeV0 {
+pub struct NovaSealCanonicalEnvelopeV0 {
     profile_id: Hash,
     policy_hash: Hash,
     action: u8,
@@ -68,7 +68,7 @@ struct NovaSealCanonicalEnvelopeV0 {
     payout_commitment_hash: Hash,
 }
 
-struct NovaAgreementIntentCoreV0 {
+pub struct NovaAgreementIntentCoreV0 {
     action: u8,
     agreement_id: Hash,
     terms_hash: Hash,
@@ -83,13 +83,13 @@ struct NovaAgreementIntentCoreV0 {
     expiry_timepoint: u64,
 }
 
-struct NovaAgreementSignedIntentV0 {
+pub struct NovaAgreementSignedIntentV0 {
     core: NovaAgreementIntentCoreV0,
     canonical_envelope_hash: Hash,
     expected_receipt_hash: Hash,
 }
 
-struct NovaAgreementReceiptCommitmentV0 {
+pub struct NovaAgreementReceiptCommitmentV0 {
     action: u8,
     agreement_id: Hash,
     old_status: u8,
@@ -104,12 +104,12 @@ struct NovaAgreementReceiptCommitmentV0 {
     payout_commitment_hash: Hash,
 }
 
-struct RepayPayoutCommitmentV0 {
+pub struct RepayPayoutCommitmentV0 {
     lender_repayment_hash: Hash,
     borrower_collateral_return_hash: Hash,
 }
 
-struct NovaAgreementTermsV0 {
+pub struct NovaAgreementTermsV0 {
     version: u16,
     agreement_id: Hash,
     terms_hash: Hash,
@@ -127,7 +127,7 @@ struct NovaAgreementTermsV0 {
     early_close_policy: u8,
 }
 
-resource NovaAgreementCellV0 has store, create, consume, replace {
+pub resource NovaAgreementCellV0 has store, create, consume, replace {
     version: u16,
     agreement_id: Hash,
     terms_hash: Hash,
@@ -146,7 +146,7 @@ resource NovaAgreementCellV0 has store, create, consume, replace {
     nonce: u64,
 }
 
-receipt NovaAgreementReceiptV0 has store, create, consume {
+pub resource NovaAgreementReceiptV0 has store, create, consume {
     action: u8,
     agreement_id: Hash,
     old_status: u8,
@@ -167,7 +167,7 @@ receipt NovaAgreementReceiptV0 has store, create, consume {
     timepoint: u64,
 }
 
-receipt NativeCkbPayoutV0 has store, create, consume {
+pub resource NativeCkbPayoutV0 has store, create, consume {
     action: u8,
     agreement_id: Hash,
     role: u8,
@@ -185,7 +185,7 @@ receipt NativeCkbPayoutV0 has store, create, consume {
 // - output 0: active NovaAgreementCellV0,
 // - output 1: typed principal payout to the borrower,
 // - output 2: typed receipt.
-action originate_agreement(
+pub action originate_agreement(
     witness terms: NovaAgreementTermsV0,
     witness intent: NovaAgreementSignedIntentV0,
     witness borrower_sig: AgreementSignaturePayload,
@@ -339,7 +339,7 @@ action originate_agreement(
 // - output 1: principal + fixed fee to the lender,
 // - output 2: collateral return to the borrower,
 // - output 3: typed receipt.
-action repay_before_expiry(
+pub action repay_before_expiry(
     input active: NovaAgreementCellV0,
     witness intent: NovaAgreementSignedIntentV0,
     witness borrower_sig: AgreementSignaturePayload,
@@ -517,7 +517,7 @@ action repay_before_expiry(
 // - output 0: terminal Defaulted agreement,
 // - output 1: collateral claim to the lender,
 // - output 2: typed receipt.
-action claim_after_expiry(
+pub action claim_after_expiry(
     input active: NovaAgreementCellV0,
     witness intent: NovaAgreementSignedIntentV0,
     witness lender_sig: AgreementSignaturePayload,

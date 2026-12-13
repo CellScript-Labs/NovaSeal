@@ -9,7 +9,7 @@ module novaseal::agreement_profile::receipt_v0;
 // src/nova_agreement_lifecycle_type.cell; keep this file in lockstep with the
 // source-of-truth schema and those runtime shapes.
 
-receipt NovaAgreementReceiptV0 has store, create, consume {
+pub resource NovaAgreementReceiptV0 has store, create, consume {
     action: u8,
     agreement_id: Hash,
     old_status: u8,
@@ -30,7 +30,7 @@ receipt NovaAgreementReceiptV0 has store, create, consume {
     timepoint: u64,
 }
 
-receipt NativeCkbPayoutV0 has store, create, consume {
+pub resource NativeCkbPayoutV0 has store, create, consume {
     action: u8,
     agreement_id: Hash,
     role: u8,

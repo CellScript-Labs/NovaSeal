@@ -4,12 +4,12 @@ module novaseal::fungible_xudt_schema::v0;
 // Both the profile action entry and the lifecycle type entry import these
 // definitions so their witness and commitment layouts cannot drift.
 
-struct SignaturePayload {
+pub struct SignaturePayload {
     pubkey: [u8; 32],
     signature: [u8; 64],
 }
 
-struct NovaSealCanonicalEnvelopeV0 {
+pub struct NovaSealCanonicalEnvelopeV0 {
     profile_id: Hash,
     policy_hash: Hash,
     action: u8,
@@ -25,7 +25,7 @@ struct NovaSealCanonicalEnvelopeV0 {
     payout_commitment_hash: Hash,
 }
 
-struct NovaFungibleXudtIntentCoreV0 {
+pub struct NovaFungibleXudtIntentCoreV0 {
     action: u8,
     asset_id: Hash,
     xudt_type_hash: Hash,
@@ -43,13 +43,13 @@ struct NovaFungibleXudtIntentCoreV0 {
     payout_commitment_hash: Hash,
 }
 
-struct NovaFungibleXudtSignedIntentV0 {
+pub struct NovaFungibleXudtSignedIntentV0 {
     core: NovaFungibleXudtIntentCoreV0,
     canonical_envelope_hash: Hash,
     expected_receipt_hash: Hash,
 }
 
-struct NovaFungibleXudtStateCommitmentV0 {
+pub struct NovaFungibleXudtStateCommitmentV0 {
     version: u16,
     asset_id: Hash,
     xudt_type_hash: Hash,
@@ -61,7 +61,7 @@ struct NovaFungibleXudtStateCommitmentV0 {
     expiry: u64,
 }
 
-struct NovaFungibleXudtReceiptCommitmentV0 {
+pub struct NovaFungibleXudtReceiptCommitmentV0 {
     action: u8,
     asset_id: Hash,
     xudt_type_hash: Hash,

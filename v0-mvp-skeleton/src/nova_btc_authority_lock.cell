@@ -31,7 +31,7 @@ module novaseal::btc_authority_lock::v0_mvp;
 //   parsed here so the lock and type/action entry points can share one CKB
 //   witness payload; this lock only enforces the authority-relevant fields.
 
-lock btc_authority(
+pub lock btc_authority(
     protected cell: NovaSealCellV0,
     lock_args expected_btc_authority_hash: Hash,
     witness intent: NovaSealSignedIntentV0,
@@ -56,7 +56,7 @@ lock btc_authority(
 // own during targeted review. The source-of-truth layout lives in the package
 // schemas and in the primary state files. Do not treat this block as a second
 // schema or an independent runtime data model.
-resource NovaSealCellV0 has store, create, consume {
+pub resource NovaSealCellV0 has store, create, consume {
     version: u16,
     btc_authority_hash: Hash,
     state_hash: Hash,
@@ -66,12 +66,12 @@ resource NovaSealCellV0 has store, create, consume {
     expiry: u64,
 }
 
-struct OutPoint {
+pub struct OutPoint {
     tx_hash: Hash,
     index: u32,
 }
 
-struct NovaSealIntentCoreV0 {
+pub struct NovaSealIntentCoreV0 {
     protocol_id: Hash,
     package_hash: Hash,
     policy_hash: Hash,
@@ -85,12 +85,12 @@ struct NovaSealIntentCoreV0 {
     expiry: u64,
 }
 
-struct NovaSealSignedIntentV0 {
+pub struct NovaSealSignedIntentV0 {
     core: NovaSealIntentCoreV0,
     expected_receipt_hash: Hash,
 }
 
-struct SignaturePayload {
+pub struct SignaturePayload {
     // Strict v1 research slice: single-key BIP340 only.
     // Multisig descriptors remain out of scope until the verifier TCB grows a
     // reviewed policy language.

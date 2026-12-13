@@ -8,20 +8,20 @@ module novaseal::dual_seal_profile::v0;
 // maturity timepoint. It is a source-level finality skeleton, not a production
 // proof of BTC inclusion or CKB economic finality.
 
-const DUAL_SEAL_VERSION: u16 = 0;
-const U64_MAX: u64 = 18446744073709551615;
+pub const DUAL_SEAL_VERSION: u16 = 0;
+pub const U64_MAX: u64 = 18446744073709551615;
 
-const OP_FINALIZE_DUAL_SEAL: u8 = 0;
-const OP_INITIALIZE_ACTIVE_DUAL_SEAL: u8 = 255;
-const STATUS_ACTIVE: u8 = 1;
-const STATUS_FINALIZED: u8 = 2;
+pub const OP_FINALIZE_DUAL_SEAL: u8 = 0;
+pub const OP_INITIALIZE_ACTIVE_DUAL_SEAL: u8 = 255;
+pub const STATUS_ACTIVE: u8 = 1;
+pub const STATUS_FINALIZED: u8 = 2;
 
-struct SignaturePayload {
+pub struct SignaturePayload {
     pubkey: [u8; 32],
     signature: [u8; 64],
 }
 
-struct NovaSealCanonicalEnvelopeV0 {
+pub struct NovaSealCanonicalEnvelopeV0 {
     profile_id: Hash,
     policy_hash: Hash,
     action: u8,
@@ -37,7 +37,7 @@ struct NovaSealCanonicalEnvelopeV0 {
     payout_commitment_hash: Hash,
 }
 
-struct DualSealFinalityCommitmentV0 {
+pub struct DualSealFinalityCommitmentV0 {
     sealed_utxo_commitment_hash: Hash,
     btc_closure_commitment_hash: Hash,
     old_ckb_state_hash: Hash,
@@ -46,7 +46,7 @@ struct DualSealFinalityCommitmentV0 {
     payout_commitment_hash: Hash,
 }
 
-struct NovaDualSealIntentCoreV0 {
+pub struct NovaDualSealIntentCoreV0 {
     action: u8,
     dual_seal_id: Hash,
     policy_hash: Hash,
@@ -65,13 +65,13 @@ struct NovaDualSealIntentCoreV0 {
     payout_commitment_hash: Hash,
 }
 
-struct NovaDualSealSignedIntentV0 {
+pub struct NovaDualSealSignedIntentV0 {
     core: NovaDualSealIntentCoreV0,
     canonical_envelope_hash: Hash,
     expected_receipt_hash: Hash,
 }
 
-struct NovaDualSealStateV0 {
+pub struct NovaDualSealStateV0 {
     version: u16,
     dual_seal_id: Hash,
     policy_hash: Hash,
@@ -85,7 +85,7 @@ struct NovaDualSealStateV0 {
     expiry: u64,
 }
 
-struct NovaDualSealCellDataV0 {
+pub struct NovaDualSealCellDataV0 {
     version: u16,
     dual_seal_id: Hash,
     policy_hash: Hash,
@@ -100,7 +100,7 @@ struct NovaDualSealCellDataV0 {
     expiry: u64,
 }
 
-struct NovaDualSealReceiptCommitmentV0 {
+pub struct NovaDualSealReceiptCommitmentV0 {
     action: u8,
     dual_seal_id: Hash,
     policy_hash: Hash,
@@ -118,7 +118,7 @@ struct NovaDualSealReceiptCommitmentV0 {
     payout_commitment_hash: Hash,
 }
 
-resource NovaDualSealCellV0 has store, create, consume, replace {
+pub resource NovaDualSealCellV0 has store, create, consume, replace {
     version: u16,
     dual_seal_id: Hash,
     policy_hash: Hash,
@@ -133,7 +133,7 @@ resource NovaDualSealCellV0 has store, create, consume, replace {
     expiry: u64,
 }
 
-receipt NovaDualSealReceiptV0 has store, create, consume {
+pub resource NovaDualSealReceiptV0 has store, create, consume {
     action: u8,
     dual_seal_id: Hash,
     policy_hash: Hash,
@@ -156,7 +156,7 @@ receipt NovaDualSealReceiptV0 has store, create, consume {
     expiry: u64,
 }
 
-action finalize_dual_seal(
+pub action finalize_dual_seal(
     input old_cell: NovaDualSealCellV0,
     witness intent: NovaDualSealSignedIntentV0,
     witness btc_owner_sig: SignaturePayload,
@@ -279,7 +279,7 @@ action finalize_dual_seal(
     }
 
 }
-action nova_dual_seal_lifecycle(
+pub action nova_dual_seal_lifecycle(
     witness op: u8,
     witness old_cell: NovaDualSealCellDataV0,
     witness intent: NovaDualSealSignedIntentV0,

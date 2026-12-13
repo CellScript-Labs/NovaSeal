@@ -9,17 +9,17 @@ use novaseal::fungible_xudt_schema::v0::{SignaturePayload, NovaFungibleXudtInten
 // nova_fungible_xudt_type.cell; this file is the live stateful acceptance
 // surface that checks actual transaction outputs.
 
-const FUNGIBLE_XUDT_VERSION: u16 = 0;
-const U64_MAX: u64 = 18446744073709551615;
+pub const FUNGIBLE_XUDT_VERSION: u16 = 0;
+pub const U64_MAX: u64 = 18446744073709551615;
 
-const OP_ISSUE: u8 = 0;
-const OP_TRANSFER: u8 = 1;
-const OP_SETTLE: u8 = 2;
+pub const OP_ISSUE: u8 = 0;
+pub const OP_TRANSFER: u8 = 1;
+pub const OP_SETTLE: u8 = 2;
 
-const STATUS_ACTIVE: u8 = 1;
-const STATUS_SETTLED: u8 = 2;
+pub const STATUS_ACTIVE: u8 = 1;
+pub const STATUS_SETTLED: u8 = 2;
 
-struct NovaFungibleXudtCellV0 {
+pub struct NovaFungibleXudtCellV0 {
     version: u16,
     asset_id: Hash,
     xudt_type_hash: Hash,
@@ -32,7 +32,7 @@ struct NovaFungibleXudtCellV0 {
     expiry: u64,
 }
 
-struct NovaFungibleXudtReceiptV0 {
+pub struct NovaFungibleXudtReceiptV0 {
     action: u8,
     asset_id: Hash,
     xudt_type_hash: Hash,
@@ -53,7 +53,7 @@ struct NovaFungibleXudtReceiptV0 {
     expiry: u64,
 }
 
-action nova_fungible_xudt_lifecycle(
+pub action nova_fungible_xudt_lifecycle(
     witness op: u8,
     witness old_cell: NovaFungibleXudtCellV0,
     witness new_cell: NovaFungibleXudtCellV0,

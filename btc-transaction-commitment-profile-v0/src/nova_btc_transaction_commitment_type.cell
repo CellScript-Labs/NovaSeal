@@ -10,20 +10,20 @@ module novaseal::btc_transaction_commitment_profile::v0;
 // finality; those remain explicit V1 gaps until an SPV/indexer-backed verifier
 // is added.
 
-const BTC_TX_COMMITMENT_VERSION: u16 = 0;
-const U64_MAX: u64 = 18446744073709551615;
+pub const BTC_TX_COMMITMENT_VERSION: u16 = 0;
+pub const U64_MAX: u64 = 18446744073709551615;
 
-const OP_COMMIT_TRANSACTION: u8 = 0;
-const OP_INITIALIZE_ACTIVE_STATE: u8 = 255;
-const STATUS_ACTIVE: u8 = 1;
-const STATUS_COMMITTED: u8 = 2;
+pub const OP_COMMIT_TRANSACTION: u8 = 0;
+pub const OP_INITIALIZE_ACTIVE_STATE: u8 = 255;
+pub const STATUS_ACTIVE: u8 = 1;
+pub const STATUS_COMMITTED: u8 = 2;
 
-struct SignaturePayload {
+pub struct SignaturePayload {
     pubkey: [u8; 32],
     signature: [u8; 64],
 }
 
-struct NovaSealCanonicalEnvelopeV0 {
+pub struct NovaSealCanonicalEnvelopeV0 {
     profile_id: Hash,
     policy_hash: Hash,
     action: u8,
@@ -39,7 +39,7 @@ struct NovaSealCanonicalEnvelopeV0 {
     payout_commitment_hash: Hash,
 }
 
-struct BtcTransactionPublicCommitmentV0 {
+pub struct BtcTransactionPublicCommitmentV0 {
     btc_txid: Hash,
     btc_wtxid: Hash,
     btc_output_index: u32,
@@ -47,7 +47,7 @@ struct BtcTransactionPublicCommitmentV0 {
     transition_commitment_hash: Hash,
 }
 
-struct NovaBtcTransactionCommitmentIntentCoreV0 {
+pub struct NovaBtcTransactionCommitmentIntentCoreV0 {
     action: u8,
     seal_id: Hash,
     policy_hash: Hash,
@@ -67,13 +67,13 @@ struct NovaBtcTransactionCommitmentIntentCoreV0 {
     payout_commitment_hash: Hash,
 }
 
-struct NovaBtcTransactionCommitmentSignedIntentV0 {
+pub struct NovaBtcTransactionCommitmentSignedIntentV0 {
     core: NovaBtcTransactionCommitmentIntentCoreV0,
     canonical_envelope_hash: Hash,
     expected_receipt_hash: Hash,
 }
 
-struct NovaBtcTransactionCommitmentStateV0 {
+pub struct NovaBtcTransactionCommitmentStateV0 {
     version: u16,
     seal_id: Hash,
     policy_hash: Hash,
@@ -85,7 +85,7 @@ struct NovaBtcTransactionCommitmentStateV0 {
     expiry: u64,
 }
 
-struct NovaBtcTransactionCommitmentCellDataV0 {
+pub struct NovaBtcTransactionCommitmentCellDataV0 {
     version: u16,
     seal_id: Hash,
     policy_hash: Hash,
@@ -98,7 +98,7 @@ struct NovaBtcTransactionCommitmentCellDataV0 {
     expiry: u64,
 }
 
-struct NovaBtcTransactionCommitmentReceiptCommitmentV0 {
+pub struct NovaBtcTransactionCommitmentReceiptCommitmentV0 {
     action: u8,
     seal_id: Hash,
     policy_hash: Hash,
@@ -114,40 +114,7 @@ struct NovaBtcTransactionCommitmentReceiptCommitmentV0 {
     payout_commitment_hash: Hash,
 }
 
-struct NovaBtcTransactionCommitmentReceiptDataV0 {
-    action: u8,
-    seal_id: Hash,
-    policy_hash: Hash,
-    committer_authority_hash: Hash,
-    btc_tx_commitment_hash: Hash,
-    old_state_hash: Hash,
-    new_state_hash: Hash,
-    old_status: u8,
-    new_status: u8,
-    old_nonce: u64,
-    new_nonce: u64,
-    intent_core_hash: Hash,
-    signed_intent_hash: Hash,
-    payout_commitment_hash: Hash,
-    latest_receipt_hash: Hash,
-    signer_authority_hash: Hash,
-    expiry: u64,
-}
-
-resource NovaBtcTransactionCommitmentCellV0 has store, create, consume, replace {
-    version: u16,
-    seal_id: Hash,
-    policy_hash: Hash,
-    committer_authority_hash: Hash,
-    btc_tx_commitment_hash: Hash,
-    state_hash: Hash,
-    status: u8,
-    latest_receipt_hash: Hash,
-    nonce: u64,
-    expiry: u64,
-}
-
-receipt NovaBtcTransactionCommitmentReceiptV0 has store, create, consume {
+pub struct NovaBtcTransactionCommitmentReceiptDataV0 {
     action: u8,
     seal_id: Hash,
     policy_hash: Hash,
@@ -167,7 +134,40 @@ receipt NovaBtcTransactionCommitmentReceiptV0 has store, create, consume {
     expiry: u64,
 }
 
-action commit_btc_transaction_transition(
+pub resource NovaBtcTransactionCommitmentCellV0 has store, create, consume, replace {
+    version: u16,
+    seal_id: Hash,
+    policy_hash: Hash,
+    committer_authority_hash: Hash,
+    btc_tx_commitment_hash: Hash,
+    state_hash: Hash,
+    status: u8,
+    latest_receipt_hash: Hash,
+    nonce: u64,
+    expiry: u64,
+}
+
+pub resource NovaBtcTransactionCommitmentReceiptV0 has store, create, consume {
+    action: u8,
+    seal_id: Hash,
+    policy_hash: Hash,
+    committer_authority_hash: Hash,
+    btc_tx_commitment_hash: Hash,
+    old_state_hash: Hash,
+    new_state_hash: Hash,
+    old_status: u8,
+    new_status: u8,
+    old_nonce: u64,
+    new_nonce: u64,
+    intent_core_hash: Hash,
+    signed_intent_hash: Hash,
+    payout_commitment_hash: Hash,
+    latest_receipt_hash: Hash,
+    signer_authority_hash: Hash,
+    expiry: u64,
+}
+
+pub action commit_btc_transaction_transition(
     input old_cell: NovaBtcTransactionCommitmentCellV0,
     witness intent: NovaBtcTransactionCommitmentSignedIntentV0,
     witness committer_sig: SignaturePayload,
@@ -299,7 +299,7 @@ action commit_btc_transaction_transition(
     }
 
 }
-action nova_btc_transaction_commitment_lifecycle(
+pub action nova_btc_transaction_commitment_lifecycle(
     witness op: u8,
     witness old_cell: NovaBtcTransactionCommitmentCellDataV0,
     witness intent: NovaBtcTransactionCommitmentSignedIntentV0,

@@ -17,12 +17,12 @@ module novaseal::receipt_type::v0_mvp;
 // file alone enforces receipt creation.
 // =============================================================================
 
-struct OutPoint {
+pub struct OutPoint {
     tx_hash: Hash,
     index: u32,
 }
 
-receipt ProofReceiptV0 has store, create, consume {
+pub resource ProofReceiptV0 has store, create, consume {
     protocol_id: Hash,
     package_hash: Hash,
     policy_hash: Hash,

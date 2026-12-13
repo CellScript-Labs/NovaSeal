@@ -6,7 +6,7 @@ resolver_model = "single-package-coordinate-v1"
 edition = "2027"
 name = "novaseal-btc-transaction-commitment-profile-v0"
 version = "0.0.1"
-source_hash = "d14dea68141f39b3cef1922a6c0bc7c1f171d1a536b04efc55156b67d7b858a6"
+source_hash = "f0c3079d142d9e8d79c7444b978cc6922e2ec83f6ebee50e3198fa4e3cc3cdcd"
 compiler_requirement = ">=0.33.0-alpha.2"
 resolver_compiler_version = "0.33.0-alpha.2"
 

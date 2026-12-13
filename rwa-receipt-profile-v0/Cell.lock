@@ -6,7 +6,7 @@ resolver_model = "single-package-coordinate-v1"
 edition = "2027"
 name = "novaseal-rwa-receipt-profile-v0"
 version = "0.0.1"
-source_hash = "fad66036dd85d7ab52ae3cd32854f7138a1a4f5adda4c3c1cae336a3660332d0"
+source_hash = "b0f9a1d5229d59a1c07abc8ea6b4cffb34b70360d76059b204ba3f2f2c5fef5f"
 compiler_requirement = ">=0.33.0-alpha.2"
 resolver_compiler_version = "0.33.0-alpha.2"
 

@@ -32,14 +32,21 @@ The Bitcoin-facing profiles add an explicit cross-chain boundary. They do not as
 
 ## Quick Start
 
-Build the compiler from the [CellScript `0.36` branch](https://github.com/CellScript-Labs/CellScript/tree/0.36)
+Build the compiler from the [CellScript `0.40` branch](https://github.com/CellScript-Labs/CellScript/tree/0.40)
 and put the resulting `cellc` on your PATH.
 
 ```bash
 cargo build --locked -p cellscript --bin cellc
 ```
 
-These packages use Edition 2027 with the authoring-v12 source contract.
+These packages use Edition 2027 with the authoring-v16 source contract.
+The migration from [611b104](https://github.com/CellScript-Labs/NovaSeal/commit/611b104f3b9a5749e6247c6c6cd2f79ecb265a4c)
+made 235 existing exports explicit across 17 source files. Thirteen
+receipt declarations represent ordinary stored records. They now use
+`pub resource` with their existing capabilities. None declares a claim
+result or accepts a claim operation. All eight package locks changed.
+Field order, executable statements and the external verifier sources
+were preserved.
 
 Lifecycle Cell-data commitments use `ckb::cell_data_blake2b_span` over the
 complete data, with an explicit 512-byte bound. This computes a raw CKB
@@ -58,9 +65,12 @@ cellc check --frozen --target-profile ckb
 cellc build --frozen --target riscv64-asm --target-profile ckb
 ```
 
-All eight profiles pass the frozen checks and lower to RISC-V assembly.
-Verified ELF builds currently stop at `V2420` while the CellScript artifact
-checker validates nested-value machine contracts around BLAKE2b or pipe calls.
+At [CellScript 4b653752c](https://github.com/CellScript-Labs/CellScript/commit/4b653752c8dafea7e0f4ea74c067bb3c1440216a)
+all eight profiles passed the frozen checks and lowered to RISC-V assembly.
+Independent ELF builds stopped at `V2420`. Five profiles lack a checked
+caller for a borrowed fixed hash input. The two Bitcoin profiles and the
+MVP skeleton lack private stack provenance in BLAKE2b compression.
+These checks provide no independent ELF or node approval.
 
 For a package-level integrity check, run:
 
